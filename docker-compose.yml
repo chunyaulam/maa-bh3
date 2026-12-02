@@ -1,0 +1,11 @@
+services:
+  maa-bh3:
+    build: .
+    container_name: maa-bh3
+    restart: unless-stopped
+    ports:
+      - "18333:18333"
+    volumes:
+      - ./config.yaml:/app/config.yaml
+    environment:
+      - TZ=Asia/Hong_Kong

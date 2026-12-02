@@ -70,8 +70,7 @@
   },
   "Claim_Back_Bridge": {
     "recognition": "DirectHit",
-    "action": "Click",
-    "target": [210, 40, 10, 10],
-    "post_delay": 2000
+    "action": "DoNothing",
+    "next": ["Common_Ensure_Bridge"]
   }
 }

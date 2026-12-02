@@ -23,7 +23,7 @@
 | **测试** | 0% → 100% 冷启动实测 | ⬜ 未完成 | 待每日 04:00 刷新后进行完整全自动实机验证 |
 | **Web UI** | FastAPI Dashboard 与排程 | ✅ 已完成 | 模块勾选与 Start/Stop、SSE 实时日志、设置 Modal（服务器记忆 `zh-TW`/`zh-CN`/`en`、设备地址、默认每日 `0 6 * * *` 排程）、手机响应式布局 |
 | **Web UI** | 网页画面串流与遥控 | ✅ 已完成 | 内置 `scrcpy-server 4.0` + `PyAV` MJPEG 串流（含 FPS 显示、暂停／继续开关）、网页点击／滑动遥控、Android 返回／主画面／多任务图标键 |
-| **部署** | Docker 多架构支持 | ⬜ 未完成 | 支持 `linux/arm64` 与 `linux/amd64` 的 `Dockerfile` 与 `docker-compose.yml` |
+| **部署** | Docker 多架构支持 | ✅ 已完成 | 支持 `linux/arm64` 与 `linux/amd64` 的 `Dockerfile` 与 `docker-compose.yml` |
 
 ---
 
@@ -96,7 +96,7 @@ cp config.yaml.example config.yaml
 ```bash
 uv run python -m src.web
 ```
-在浏览器打开 `http://127.0.0.1:8000` 即可使用。
+在浏览器打开 `http://127.0.0.1:18333` 即可使用。
 
 ### 5. CLI 运行（可选）
 ```bash
@@ -112,6 +112,17 @@ uv run python -m src.runner --modules lite home armada claim
 ```
 
 可用模块：`startup`、`lite`、`home`、`material`、`armada`、`claim`、`exit`。
+
+### 6. Docker 部署（支持 `linux/arm64` 与 `linux/amd64`）
+1. 确保已创建 `config.yaml`，并设置 `device.adb_path: "adb"` 及 `web.host: "0.0.0.0"`：
+   ```bash
+   cp config.yaml.example config.yaml
+   ```
+2. 构建并启动容器：
+   ```bash
+   docker compose up -d --build
+   ```
+   在浏览器打开 `http://<HOST_IP>:18333` 即可使用。（`docker-compose.yml` 默认 `TZ=Asia/Hong_Kong`，配合每日 `0 6 * * *` 排程。）
 
 ---
 

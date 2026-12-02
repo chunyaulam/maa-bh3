@@ -3,7 +3,7 @@
     "recognition": "DirectHit",
     "action": "Click",
     "target": [60, 155, 10, 10],
-    "post_delay": 3000,
+    "post_delay": 2500,
     "next": ["Lite_Dismiss_BP_Update", "Lite_Click_Button"]
   },
   "Lite_Dismiss_BP_Update": {
@@ -13,30 +13,30 @@
     "action": "Click",
     "target": [1200, 100, 10, 10],
     "post_delay": 1500,
-    "next": ["Lite_Dismiss_BP_Update", "Lite_Click_Button"]
+    "next": ["Lite_Dismiss_BP_Update", "Lite_Click_Button"],
+    "timeout": 4000
   },
   "Lite_Click_Button": {
-    "recognition": "OCR",
-    "expected": ["作战任务", "每日历练值", "历练任务"],
-    "roi": [10, 110, 320, 600],
+    "recognition": "DirectHit",
     "action": "Click",
     "target": [90, 665, 10, 10],
-    "post_delay": 1500
+    "post_delay": 1500,
+    "next": ["Lite_Modal_Ready"]
+  },
+  "Lite_Modal_Ready": {
+    "recognition": "OCR",
+    "expected": ["关闭", "模拟作战室", "每周答题", "万象虚境"],
+    "roi": [200, 150, 900, 520],
+    "action": "DoNothing",
+    "timeout": 6000
   },
   "Lite_SimBattle": {
-    "recognition": "OCR",
-    "expected": "模拟作战室",
-    "roi": [780, 160, 320, 120],
+    "recognition": "DirectHit",
     "action": "Click",
     "target": [965, 520, 10, 10],
-    "post_delay": 1500,
-    "next": ["Lite_SimBattle_Done", "Lite_SimBattle_Confirm", "Lite_Close_Noop"]
-  },
-  "Lite_SimBattle_Done": {
-    "recognition": "OCR",
-    "expected": "已完成",
-    "roi": [830, 320, 240, 120],
-    "action": "DoNothing"
+    "post_delay": 1200,
+    "next": ["Lite_SimBattle_Confirm", "Lite_Close_Noop"],
+    "timeout": 3500
   },
   "Lite_SimBattle_Confirm": {
     "recognition": "OCR",
@@ -44,22 +44,16 @@
     "roi": [450, 520, 380, 120],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Lite_Dismiss_Reward", "Lite_Close_Noop"]
+    "next": ["Lite_Dismiss_Reward", "Lite_Close_Noop"],
+    "timeout": 3500
   },
   "Lite_WeeklyQuiz": {
-    "recognition": "OCR",
-    "expected": "每周答题",
-    "roi": [540, 160, 300, 120],
+    "recognition": "DirectHit",
     "action": "Click",
     "target": [695, 520, 10, 10],
-    "post_delay": 1500,
-    "next": ["Lite_WeeklyQuiz_Done", "Lite_WeeklyQuiz_Confirm", "Lite_Close_Noop"]
-  },
-  "Lite_WeeklyQuiz_Done": {
-    "recognition": "OCR",
-    "expected": "已完成",
-    "roi": [560, 320, 240, 120],
-    "action": "DoNothing"
+    "post_delay": 1200,
+    "next": ["Lite_WeeklyQuiz_Confirm", "Lite_Close_Noop"],
+    "timeout": 3500
   },
   "Lite_WeeklyQuiz_Confirm": {
     "recognition": "OCR",
@@ -67,16 +61,24 @@
     "roi": [450, 480, 380, 120],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Lite_Dismiss_Reward", "Lite_Close_Noop"]
+    "next": ["Lite_Dismiss_Reward", "Lite_Close_Noop"],
+    "timeout": 3500
   },
   "Lite_Mirage": {
-    "recognition": "OCR",
-    "expected": "万象虚境",
-    "roi": [280, 160, 280, 120],
+    "recognition": "DirectHit",
     "action": "Click",
     "target": [425, 520, 10, 10],
-    "post_delay": 1500,
-    "next": ["Lite_Mirage_Check", "Lite_Close_Noop"]
+    "post_delay": 1200,
+    "next": ["Lite_Mirage_ZeroTickets", "Lite_Mirage_Check", "Lite_Close_Noop"],
+    "timeout": 3500
+  },
+  "Lite_Mirage_ZeroTickets": {
+    "recognition": "OCR",
+    "expected": "0/1",
+    "roi": [250, 430, 320, 100],
+    "action": "Click",
+    "target": [995, 130, 10, 10],
+    "post_delay": 1000
   },
   "Lite_Mirage_Check": {
     "recognition": "OCR",
@@ -85,7 +87,8 @@
     "action": "Click",
     "target": [990, 540, 10, 10],
     "post_delay": 300,
-    "next": ["Lite_Mirage_Add2"]
+    "next": ["Lite_Mirage_Add2"],
+    "timeout": 3500
   },
   "Lite_Mirage_Add2": {
     "recognition": "DirectHit",
@@ -114,14 +117,16 @@
     "roi": [740, 580, 320, 110],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Lite_Dismiss_Reward", "Lite_Close_Noop"]
+    "next": ["Lite_Dismiss_Reward", "Lite_Close_Noop"],
+    "timeout": 3500
   },
   "Lite_Dismiss_Reward": {
     "recognition": "OCR",
     "expected": "确定",
     "roi": [380, 480, 520, 150],
     "action": "Click",
-    "post_delay": 1000
+    "post_delay": 1000,
+    "timeout": 3000
   },
   "Lite_Close_Noop": {
     "recognition": "DirectHit",
@@ -132,12 +137,6 @@
     "action": "Click",
     "target": [640, 620, 10, 10],
     "post_delay": 1000,
-    "next": ["Lite_Back_Bridge"]
-  },
-  "Lite_Back_Bridge": {
-    "recognition": "DirectHit",
-    "action": "Click",
-    "target": [210, 40, 10, 10],
-    "post_delay": 2500
+    "next": ["Common_Ensure_Bridge"]
   }
 }

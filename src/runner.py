@@ -267,6 +267,9 @@ class BH3Runner:
                 self._emit_status()
                 ok = self.run_module(mod)
                 self.state.statuses[mod] = "done" if ok else "failed"
+                if not ok and mod not in ("startup", "exit") and not self._stop_event.is_set():
+                    self.log("Recovering to bridge via Common_Ensure_Bridge...")
+                    self.run_entry("Common_Ensure_Bridge")
                 self._emit_status()
         finally:
             self.state.current_module = None

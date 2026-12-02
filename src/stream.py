@@ -81,6 +81,12 @@ class ScrcpyStreamer:
             listen_sock: socket.socket | None = None
             try:
                 subprocess.run(
+                    [self.adb_path, "connect", self.address],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                )
+                subprocess.run(
                     [self.adb_path, "-s", self.address, "shell", "pkill -f scrcpy.Server || true"],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,

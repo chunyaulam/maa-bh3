@@ -88,10 +88,8 @@
     "next": ["Armada_Back_Bridge"]
   },
   "Armada_Back_Bridge": {
-    "recognition": "OCR",
-    "expected": "主菜单",
-    "roi": [130, 10, 180, 70],
-    "action": "Click",
-    "post_delay": 2500
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "next": ["Common_Ensure_Bridge"]
   }
 }

@@ -1,0 +1,52 @@
+{
+  "Common_Ensure_Bridge": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "next": [
+      "Common_On_Bridge",
+      "Common_Dismiss_Download",
+      "Common_Click_MainMenu",
+      "Common_Click_Back",
+      "Common_Key_Back"
+    ],
+    "timeout": 25000
+  },
+  "Common_On_Bridge": {
+    "recognition": "OCR",
+    "expected": ["出击", "家园", "舰团"],
+    "roi": [750, 260, 520, 450],
+    "action": "DoNothing"
+  },
+  "Common_Dismiss_Download": {
+    "recognition": "OCR",
+    "expected": "即将下载",
+    "roi": [280, 250, 720, 160],
+    "action": "Click",
+    "target": [390, 420, 10, 10],
+    "post_delay": 1500,
+    "next": ["Common_Ensure_Bridge"]
+  },
+  "Common_Click_MainMenu": {
+    "recognition": "OCR",
+    "expected": "主菜单",
+    "roi": [120, 10, 200, 75],
+    "action": "Click",
+    "post_delay": 2500,
+    "next": ["Common_On_Bridge", "Common_Ensure_Bridge"]
+  },
+  "Common_Click_Back": {
+    "recognition": "OCR",
+    "expected": "返回",
+    "roi": [10, 10, 120, 70],
+    "action": "Click",
+    "post_delay": 2000,
+    "next": ["Common_On_Bridge", "Common_Ensure_Bridge"]
+  },
+  "Common_Key_Back": {
+    "recognition": "DirectHit",
+    "action": "ClickKey",
+    "key": 4,
+    "post_delay": 1500,
+    "next": ["Common_On_Bridge", "Common_Click_MainMenu", "Common_Click_Back"]
+  }
+}

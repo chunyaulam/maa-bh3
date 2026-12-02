@@ -23,7 +23,7 @@ Honkai Impact 3rd (CN server, `com.miHoYo.enterprise.NGHSoD`) non-combat daily &
 | **Testing** | 0% → 100% Cold-Start Run | ⬜ Planned | Full end-to-end verification after daily 04:00 reset |
 | **Web UI** | FastAPI Dashboard & SSE | ✅ Done | Module checklist & Start/Stop, SSE live logs, Settings modal (server-persisted `zh-TW`/`zh-CN`/`en`, device address, daily `0 6 * * *` cron), mobile-responsive layout |
 | **Web UI** | Live Screen & Remote Control | ✅ Done | Built-in `scrcpy-server 4.0` + `PyAV` MJPEG live stream (with FPS counter, pause/resume toggle), web tap/swipe control, Android Back/Home/Recents icon keys |
-| **Deploy** | Docker Multi-Arch | ⬜ Planned | `Dockerfile` & `docker-compose.yml` supporting `linux/arm64` and `linux/amd64` |
+| **Deploy** | Docker Multi-Arch | ✅ Done | `Dockerfile` & `docker-compose.yml` supporting `linux/arm64` and `linux/amd64` |
 
 ---
 
@@ -96,7 +96,7 @@ cp config.yaml.example config.yaml
 ```bash
 uv run python -m src.web
 ```
-Open `http://127.0.0.1:8000` in your browser.
+Open `http://127.0.0.1:18333` in your browser.
 
 ### 5. CLI Usage (Optional)
 ```bash
@@ -112,6 +112,17 @@ uv run python -m src.runner --modules lite home armada claim
 ```
 
 Available modules: `startup`, `lite`, `home`, `material`, `armada`, `claim`, `exit`.
+
+### 6. Docker Deployment (`linux/arm64` & `linux/amd64`)
+1. Make sure `config.yaml` exists and sets `device.adb_path: "adb"` and `web.host: "0.0.0.0"`:
+   ```bash
+   cp config.yaml.example config.yaml
+   ```
+2. Build and start with Docker Compose:
+   ```bash
+   docker compose up -d --build
+   ```
+   Open `http://<HOST_IP>:18333` in your browser. (`TZ` in `docker-compose.yml` defaults to `Asia/Hong_Kong` for the `0 6 * * *` daily schedule.)
 
 ---
 

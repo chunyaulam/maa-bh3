@@ -381,7 +381,7 @@ def main() -> None:
     uvicorn.run(
         "src.web:app",
         host=web.get("host", "127.0.0.1"),
-        port=int(web.get("port", 8000)),
+        port=int(web.get("port", 18333)),
         reload=False,
     )
 

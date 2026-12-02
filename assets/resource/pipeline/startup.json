@@ -6,6 +6,7 @@
     "post_delay": 8000,
     "next": [
       "Startup_Bridge_Ready",
+      "Startup_Dismiss_Download",
       "Startup_Click_Claim",
       "Startup_Click_Confirm",
       "Startup_Close_Announcement",
@@ -21,6 +22,7 @@
     "post_delay": 1500,
     "next": [
       "Startup_Bridge_Ready",
+      "Startup_Dismiss_Download",
       "Startup_Click_Claim",
       "Startup_Click_Confirm",
       "Startup_Close_Announcement",
@@ -28,6 +30,15 @@
       "Startup_Tap_Login"
     ],
     "timeout": 60000
+  },
+  "Startup_Dismiss_Download": {
+    "recognition": "OCR",
+    "expected": "即将下载",
+    "roi": [280, 250, 720, 160],
+    "action": "Click",
+    "target": [390, 420, 10, 10],
+    "post_delay": 1500,
+    "next": ["Startup_Loop"]
   },
   "Startup_Tap_LauncherIcon": {
     "recognition": "OCR",
