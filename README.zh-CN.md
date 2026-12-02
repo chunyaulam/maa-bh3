@@ -19,11 +19,11 @@
 | **Pipeline** | `material` | ✅ 已完成 | 材料活动一键减负（已实机验证） |
 | **Pipeline** | `armada` | ✅ 已完成 | 自动申请并循环提交 `8/8` 次委托回收 ＋ 领取舰团奖池（已实机验证） |
 | **Pipeline** | `claim` 与 `exit` | ✅ 已完成 | 领取作战任务、`600` 活跃度宝箱、先锋凭证奖励并 `force-stop` 退出（已实机验证） |
-| **Pipeline** | `lite` 与 `home`（远征） | 🚧 进行中 | 已实现（模拟作战室、每周答题、万象虚境 `×5`、远征＋体力药水补充）；需补齐“当日已清”快速跳过判定 |
+| **Pipeline** | `lite` 与 `home`（远征） | 🚧 进行中 | 已实现（模拟作战室、每周答题、万象虚境 `×5`、远征＋体力药水补充）并加入 `Common_Ensure_Bridge` 恢复；待 0% → 100% 冷启动实测 |
 | **测试** | 0% → 100% 冷启动实测 | ⬜ 未完成 | 待每日 04:00 刷新后进行完整全自动实机验证 |
 | **Web UI** | FastAPI Dashboard 与排程 | ✅ 已完成 | 模块勾选与 Start/Stop、SSE 实时日志、设置 Modal（服务器记忆 `zh-TW`/`zh-CN`/`en`、设备地址、默认每日 `0 6 * * *` 排程）、手机响应式布局 |
 | **Web UI** | 网页画面串流与遥控 | ✅ 已完成 | 内置 `scrcpy-server 4.0` + `PyAV` MJPEG 串流（含 FPS 显示、暂停／继续开关）、网页点击／滑动遥控、Android 返回／主画面／多任务图标键 |
-| **部署** | Docker 多架构支持 | ✅ 已完成 | 支持 `linux/arm64` 与 `linux/amd64` 的 `Dockerfile` 与 `docker-compose.yml` |
+| **部署** | Docker 多架构支持 | ✅ 已完成 | `Dockerfile` 与 `docker-compose.yml`（支持 `linux/arm64` 及 `linux/amd64`），已于 RK3588 (`aarch64`) 实测通过 |
 
 ---
 
@@ -47,7 +47,9 @@ maa-bh3/
 │   ├── scrcpy-server           # scrcpy-server v4.0，用于推送至 redroid 进行实时串流
 │   └── resource/
 │       ├── model/ocr/          # ppocr_v4 中文 OCR 模型 (det.onnx, rec.onnx, keys.txt)
-│       └── pipeline/           # MaaFramework JSON 任务流程 (startup, lite, home, material, armada, claim)
+│       └── pipeline/           # MaaFramework JSON 任务流程 (common, startup, lite, home, material, armada, claim)
+├── docs/
+│   └── dashboard.png           # Web 控制台截图
 ├── src/
 │   ├── config.py               # YAML 配置文件读写
 │   ├── runner.py               # MaaFramework Tasker 与 AdbController 封装
@@ -56,6 +58,9 @@ maa-bh3/
 ├── static/
 │   └── index.html              # 单页 Web Dashboard（支持繁／简／英切换）
 ├── config.yaml.example         # 配置文件模板
+├── Dockerfile                  # 多架构 Docker 镜像（Debian Bookworm + uv + adb）
+├── docker-compose.yml          # Docker Compose 服务配置（Port 18333, TZ=Asia/Hong_Kong）
+├── LICENSE                     # MIT 授权条款
 └── pyproject.toml              # 项目依赖配置（uv 管理）
 ```
 

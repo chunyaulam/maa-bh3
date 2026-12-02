@@ -19,11 +19,11 @@ Honkai Impact 3rd (CN server, `com.miHoYo.enterprise.NGHSoD`) non-combat daily &
 | **Pipeline** | `material` | ✅ Done | Material Events One-Click LITE (verified) |
 | **Pipeline** | `armada` | ✅ Done | Auto-request & submit `8/8` Recycling Commissions + claim Armada Pool (verified) |
 | **Pipeline** | `claim` & `exit` | ✅ Done | Claim BP tasks, `600` activity chests, unlocked Pioneer BP rewards, `force-stop` exit (verified) |
-| **Pipeline** | `lite` & `home` (Expedition) | 🚧 In Progress | Implemented (`Sim Battle`, `Weekly Quiz`, `Universal Mirage ×5`, `Expedition + Stamina Refill`); needs fast-skip tuning when already cleared |
+| **Pipeline** | `lite` & `home` (Expedition) | 🚧 In Progress | Implemented (`Sim Battle`, `Weekly Quiz`, `Universal Mirage ×5`, `Expedition + Stamina Refill`) with `Common_Ensure_Bridge` recovery; needs 0% → 100% cold-start check |
 | **Testing** | 0% → 100% Cold-Start Run | ⬜ Planned | Full end-to-end verification after daily 04:00 reset |
 | **Web UI** | FastAPI Dashboard & SSE | ✅ Done | Module checklist & Start/Stop, SSE live logs, Settings modal (server-persisted `zh-TW`/`zh-CN`/`en`, device address, daily `0 6 * * *` cron), mobile-responsive layout |
 | **Web UI** | Live Screen & Remote Control | ✅ Done | Built-in `scrcpy-server 4.0` + `PyAV` MJPEG live stream (with FPS counter, pause/resume toggle), web tap/swipe control, Android Back/Home/Recents icon keys |
-| **Deploy** | Docker Multi-Arch | ✅ Done | `Dockerfile` & `docker-compose.yml` supporting `linux/arm64` and `linux/amd64` |
+| **Deploy** | Docker Multi-Arch | ✅ Done | `Dockerfile` & `docker-compose.yml` (`linux/arm64` & `linux/amd64`), verified on RK3588 (`aarch64`) |
 
 ---
 
@@ -47,7 +47,9 @@ maa-bh3/
 │   ├── scrcpy-server           # scrcpy-server v4.0 binary pushed to redroid for live streaming
 │   └── resource/
 │       ├── model/ocr/          # ppocr_v4 Chinese OCR models (det.onnx, rec.onnx, keys.txt)
-│       └── pipeline/           # MaaFramework JSON pipelines (startup, lite, home, material, armada, claim)
+│       └── pipeline/           # MaaFramework JSON pipelines (common, startup, lite, home, material, armada, claim)
+├── docs/
+│   └── dashboard.png           # Web Dashboard screenshot
 ├── src/
 │   ├── config.py               # YAML config loader/saver
 │   ├── runner.py               # MaaFramework Tasker & AdbController wrapper
@@ -56,6 +58,9 @@ maa-bh3/
 ├── static/
 │   └── index.html              # Single-page Web Dashboard UI (zh-TW / zh-CN / en)
 ├── config.yaml.example         # Sample configuration file
+├── Dockerfile                  # Multi-arch Docker image (Debian Bookworm + uv + adb)
+├── docker-compose.yml          # Docker Compose service (port 18333, TZ=Asia/Hong_Kong)
+├── LICENSE                     # MIT License
 └── pyproject.toml              # Project dependencies (managed by uv)
 ```
 

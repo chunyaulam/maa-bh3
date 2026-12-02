@@ -19,11 +19,11 @@
 | **Pipeline** | `material` | ✅ 已完成 | 材料活動一鍵減負（已實機驗證） |
 | **Pipeline** | `armada` | ✅ 已完成 | 自動申請並循環提交 `8/8` 次委託回收 ＋ 領取艦團獎池（已實機驗證） |
 | **Pipeline** | `claim` 與 `exit` | ✅ 已完成 | 領取作戰任務、`600` 活躍度寶箱、先鋒憑證獎勵並 `force-stop` 退出（已實機驗證） |
-| **Pipeline** | `lite` 與 `home`（遠征） | 🚧 進行中 | 已實作（模擬作戰室、每週答題、萬象虛境 `×5`、遠征＋體力藥水補充）；需補齊「當日已清」快速跳過判定 |
+| **Pipeline** | `lite` 與 `home`（遠征） | 🚧 進行中 | 已實作（模擬作戰室、每週答題、萬象虛境 `×5`、遠征＋體力藥水補充）並加入 `Common_Ensure_Bridge` 復原；待 0% → 100% 冷啟動實測 |
 | **測試** | 0% → 100% 冷啟動實測 | ⬜ 未完成 | 待每日 04:00 刷新後進行完整全自動實機驗證 |
 | **Web UI** | FastAPI Dashboard 與排程 | ✅ 已完成 | 模組勾選與 Start/Stop、SSE 即時日誌、設定 Modal（伺服器記憶 `zh-TW`/`zh-CN`/`en`、裝置位址、預設每日 `0 6 * * *` 排程）、手機響應式排版 |
 | **Web UI** | 網頁畫面串流與遙控 | ✅ 已完成 | 內置 `scrcpy-server 4.0` + `PyAV` MJPEG 串流（含 FPS 顯示、暫停／繼續開關）、網頁點擊／滑動遙控、Android 返回／主畫面／多工圖示鍵 |
-| **部署** | Docker 多架構支援 | ✅ 已完成 | 支援 `linux/arm64` 與 `linux/amd64` 的 `Dockerfile` 與 `docker-compose.yml` |
+| **部署** | Docker 多架構支援 | ✅ 已完成 | `Dockerfile` 與 `docker-compose.yml`（支援 `linux/arm64` 及 `linux/amd64`），已於 RK3588 (`aarch64`) 實測通過 |
 
 ---
 
@@ -47,7 +47,9 @@ maa-bh3/
 │   ├── scrcpy-server           # scrcpy-server v4.0，用於推送至 redroid 進行即時串流
 │   └── resource/
 │       ├── model/ocr/          # ppocr_v4 中文 OCR 模型 (det.onnx, rec.onnx, keys.txt)
-│       └── pipeline/           # MaaFramework JSON 任務流程 (startup, lite, home, material, armada, claim)
+│       └── pipeline/           # MaaFramework JSON 任務流程 (common, startup, lite, home, material, armada, claim)
+├── docs/
+│   └── dashboard.png           # Web 控制台截圖
 ├── src/
 │   ├── config.py               # YAML 設定檔讀寫
 │   ├── runner.py               # MaaFramework Tasker 與 AdbController 封裝
@@ -56,6 +58,9 @@ maa-bh3/
 ├── static/
 │   └── index.html              # 單頁 Web Dashboard（支援繁／簡／英切換）
 ├── config.yaml.example         # 設定檔範本
+├── Dockerfile                  # 多架構 Docker 映像檔（Debian Bookworm + uv + adb）
+├── docker-compose.yml          # Docker Compose 服務設定（Port 18333, TZ=Asia/Hong_Kong）
+├── LICENSE                     # MIT 授權條款
 └── pyproject.toml              # 專案依賴設定（uv 管理）
 ```
 
