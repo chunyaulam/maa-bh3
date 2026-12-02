@@ -1,0 +1,88 @@
+{
+  "Start_BH3": {
+    "recognition": "DirectHit",
+    "action": "StartApp",
+    "package": "com.miHoYo.enterprise.NGHSoD/com.miHoYo.overridenativeactivity.OverrideNativeActivity",
+    "post_delay": 8000,
+    "next": [
+      "Startup_Bridge_Ready",
+      "Startup_Click_Claim",
+      "Startup_Click_Confirm",
+      "Startup_Close_Announcement",
+      "Startup_Close_EventBanner",
+      "Startup_Tap_Login",
+      "Startup_Tap_LauncherIcon"
+    ],
+    "timeout": 90000
+  },
+  "Startup_Loop": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "post_delay": 1500,
+    "next": [
+      "Startup_Bridge_Ready",
+      "Startup_Click_Claim",
+      "Startup_Click_Confirm",
+      "Startup_Close_Announcement",
+      "Startup_Close_EventBanner",
+      "Startup_Tap_Login"
+    ],
+    "timeout": 60000
+  },
+  "Startup_Tap_LauncherIcon": {
+    "recognition": "OCR",
+    "expected": "崩坏3",
+    "action": "Click",
+    "target": [360, 955, 10, 10],
+    "post_delay": 8000,
+    "next": ["Startup_Loop"]
+  },
+  "Startup_Bridge_Ready": {
+    "recognition": "OCR",
+    "expected": ["出击", "家园", "舰团"],
+    "roi": [750, 260, 520, 450],
+    "action": "DoNothing"
+  },
+  "Startup_Click_Claim": {
+    "recognition": "OCR",
+    "expected": "领取",
+    "roi": [450, 580, 500, 120],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Startup_Loop"]
+  },
+  "Startup_Click_Confirm": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [400, 420, 480, 220],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Startup_Loop"]
+  },
+  "Startup_Close_Announcement": {
+    "recognition": "OCR",
+    "expected": ["活动公告", "游戏公告", "崩坏新闻"],
+    "roi": [250, 40, 800, 100],
+    "action": "Click",
+    "target": [1190, 75, 10, 10],
+    "post_delay": 1000,
+    "next": ["Startup_Loop"]
+  },
+  "Startup_Close_EventBanner": {
+    "recognition": "OCR",
+    "expected": ["点击空白区域关闭", "点击前往"],
+    "roi": [400, 420, 650, 290],
+    "action": "Click",
+    "target": [1238, 52, 10, 10],
+    "post_delay": 1000,
+    "next": ["Startup_Loop"]
+  },
+  "Startup_Tap_Login": {
+    "recognition": "OCR",
+    "expected": ["点击任意位置", "进入游戏"],
+    "action": "Click",
+    "target": [640, 360, 20, 20],
+    "post_delay": 3000,
+    "next": ["Startup_Loop"]
+  }
+}

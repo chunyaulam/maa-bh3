@@ -1,0 +1,186 @@
+{
+  "Home_Open": {
+    "recognition": "OCR",
+    "expected": "家园",
+    "roi": [940, 640, 220, 75],
+    "action": "Click",
+    "post_delay": 2500,
+    "next": ["Home_Dismiss_LevelUp", "Home_Ready"]
+  },
+  "Home_Dismiss_LevelUp": {
+    "recognition": "OCR",
+    "expected": "家园等级提升",
+    "roi": [420, 60, 440, 100],
+    "action": "Click",
+    "target": [640, 585, 10, 10],
+    "post_delay": 1500,
+    "next": ["Home_Ready"]
+  },
+  "Home_Ready": {
+    "recognition": "OCR",
+    "expected": "家园福利",
+    "roi": [180, 340, 260, 100],
+    "action": "DoNothing"
+  },
+  "Home_Coins": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [335, 105, 10, 10],
+    "post_delay": 1500,
+    "next": ["Home_Dismiss_Reward", "Home_Ready"]
+  },
+  "Home_Errands": {
+    "recognition": "OCR",
+    "expected": "打工",
+    "roi": [900, 640, 180, 75],
+    "action": "Click",
+    "post_delay": 2000,
+    "next": ["Home_Errands_Claim"]
+  },
+  "Home_Errands_Claim": {
+    "recognition": "OCR",
+    "expected": "领取奖励",
+    "roi": [1080, 630, 190, 80],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Home_Errands_Dismiss", "Home_Errands_Dispatch"]
+  },
+  "Home_Errands_Dismiss": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Home_Errands_Dispatch"]
+  },
+  "Home_Errands_Dispatch": {
+    "recognition": "OCR",
+    "expected": "一键打工",
+    "roi": [900, 630, 190, 80],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Home_Errands_Confirm", "Home_Errands_Back"]
+  },
+  "Home_Errands_Confirm": {
+    "recognition": "OCR",
+    "expected": "一键打工",
+    "roi": [640, 560, 320, 110],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Home_Errands_Back"]
+  },
+  "Home_Errands_Back": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [50, 45, 10, 10],
+    "post_delay": 1500
+  },
+  "Home_Expedition": {
+    "recognition": "OCR",
+    "expected": "远征",
+    "roi": [740, 640, 180, 75],
+    "action": "Click",
+    "post_delay": 2000,
+    "next": ["Home_Exp_Claim", "Home_Exp_OneClick", "Home_Exp_Back"]
+  },
+  "Home_Exp_Claim": {
+    "recognition": "OCR",
+    "expected": "完成远征",
+    "roi": [850, 200, 220, 100],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Home_Exp_Claim_Dismiss"]
+  },
+  "Home_Exp_Claim_Dismiss": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Home_Exp_OneClick", "Home_Exp_Back"]
+  },
+  "Home_Exp_OneClick": {
+    "recognition": "OCR",
+    "expected": "一键远征",
+    "roi": [1050, 620, 210, 85],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Home_Exp_Dispatch", "Home_Exp_AlreadyRunning"]
+  },
+  "Home_Exp_AlreadyRunning": {
+    "recognition": "DirectHit",
+    "action": "DoNothing"
+  },
+  "Home_Exp_Dispatch": {
+    "recognition": "OCR",
+    "expected": "远征派遣",
+    "roi": [640, 560, 320, 110],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Home_Exp_StaminaPopup", "Home_Exp_AlreadyRunning"]
+  },
+  "Home_Exp_StaminaPopup": {
+    "recognition": "OCR",
+    "expected": "体力补充",
+    "roi": [500, 90, 280, 90],
+    "action": "Click",
+    "target": [1050, 455, 10, 10],
+    "post_delay": 500,
+    "next": ["Home_Exp_StaminaConfirm"]
+  },
+  "Home_Exp_StaminaConfirm": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [580, 510, 340, 100],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Home_Exp_StaminaClose"]
+  },
+  "Home_Exp_StaminaClose": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [1085, 130, 10, 10],
+    "post_delay": 1000,
+    "next": ["Home_Exp_Dispatch"]
+  },
+  "Home_Exp_Back": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [210, 40, 10, 10],
+    "post_delay": 2000,
+    "next": ["Home_On_Bridge", "Home_Return_Fallback"]
+  },
+  "Home_Dismiss_Reward": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 1000
+  },
+  "Home_Return_Bridge": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "next": ["Home_On_Bridge", "Home_Click_MainMenu", "Home_Return_Fallback"]
+  },
+  "Home_Click_MainMenu": {
+    "recognition": "OCR",
+    "expected": "主菜单",
+    "roi": [130, 10, 180, 70],
+    "action": "Click",
+    "post_delay": 2500,
+    "next": ["Home_On_Bridge", "Home_Return_Fallback"]
+  },
+  "Home_Return_Fallback": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [50, 45, 10, 10],
+    "post_delay": 2000,
+    "next": ["Home_On_Bridge", "Home_Click_MainMenu"]
+  },
+  "Home_On_Bridge": {
+    "recognition": "OCR",
+    "expected": "出击",
+    "roi": [1050, 260, 220, 200],
+    "action": "DoNothing"
+  }
+}

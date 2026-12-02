@@ -1,0 +1,77 @@
+{
+  "Claim_Start": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [60, 155, 10, 10],
+    "post_delay": 2000,
+    "next": ["Claim_OneClick_Tasks", "Claim_Activity_Chest"]
+  },
+  "Claim_OneClick_Tasks": {
+    "recognition": "OCR",
+    "expected": "一键领取",
+    "roi": [1080, 90, 190, 75],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Claim_Tasks_Dismiss", "Claim_Activity_Chest"]
+  },
+  "Claim_Tasks_Dismiss": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Claim_Activity_Chest"]
+  },
+  "Claim_Activity_Chest": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [1200, 665, 10, 10],
+    "post_delay": 1500,
+    "next": ["Claim_Chest_Dismiss", "Claim_Open_BP"]
+  },
+  "Claim_Chest_Dismiss": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Claim_Open_BP"]
+  },
+  "Claim_Open_BP": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [80, 380, 10, 10],
+    "post_delay": 1500,
+    "next": ["Claim_BP_Slot"]
+  },
+  "Claim_BP_Slot": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [400, 275, 10, 10],
+    "post_delay": 1500,
+    "next": ["Claim_BP_Preview_Close", "Claim_BP_Confirm", "Claim_Back_Bridge"]
+  },
+  "Claim_BP_Preview_Close": {
+    "recognition": "OCR",
+    "expected": "奖励预览",
+    "roi": [500, 50, 280, 70],
+    "action": "ClickKey",
+    "key": 4,
+    "post_delay": 1000,
+    "next": ["Claim_Back_Bridge"]
+  },
+  "Claim_BP_Confirm": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [640, 510, 320, 110],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Claim_Back_Bridge"]
+  },
+  "Claim_Back_Bridge": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [210, 40, 10, 10],
+    "post_delay": 2000
+  }
+}

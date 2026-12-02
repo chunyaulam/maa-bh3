@@ -1,0 +1,14 @@
+# Sensitive / local config & planning notes
+config.yaml
+PROPOSAL.md
+KNOWN_ISSUES.md
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+
+# Runtime screenshots & debug logs
+*.png
+debug/
+*.log

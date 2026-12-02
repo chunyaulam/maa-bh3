@@ -1,0 +1,143 @@
+{
+  "Lite_Open": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [60, 155, 10, 10],
+    "post_delay": 3000,
+    "next": ["Lite_Dismiss_BP_Update", "Lite_Click_Button"]
+  },
+  "Lite_Dismiss_BP_Update": {
+    "recognition": "OCR",
+    "expected": ["作战凭证更新", "作战凭证"],
+    "roi": [180, 150, 500, 200],
+    "action": "Click",
+    "target": [1200, 100, 10, 10],
+    "post_delay": 1500,
+    "next": ["Lite_Dismiss_BP_Update", "Lite_Click_Button"]
+  },
+  "Lite_Click_Button": {
+    "recognition": "OCR",
+    "expected": ["作战任务", "每日历练值", "历练任务"],
+    "roi": [10, 110, 320, 600],
+    "action": "Click",
+    "target": [90, 665, 10, 10],
+    "post_delay": 1500
+  },
+  "Lite_SimBattle": {
+    "recognition": "OCR",
+    "expected": "模拟作战室",
+    "roi": [780, 160, 320, 120],
+    "action": "Click",
+    "target": [965, 520, 10, 10],
+    "post_delay": 1500,
+    "next": ["Lite_SimBattle_Done", "Lite_SimBattle_Confirm", "Lite_Close_Noop"]
+  },
+  "Lite_SimBattle_Done": {
+    "recognition": "OCR",
+    "expected": "已完成",
+    "roi": [830, 320, 240, 120],
+    "action": "DoNothing"
+  },
+  "Lite_SimBattle_Confirm": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [450, 520, 380, 120],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Lite_Dismiss_Reward", "Lite_Close_Noop"]
+  },
+  "Lite_WeeklyQuiz": {
+    "recognition": "OCR",
+    "expected": "每周答题",
+    "roi": [540, 160, 300, 120],
+    "action": "Click",
+    "target": [695, 520, 10, 10],
+    "post_delay": 1500,
+    "next": ["Lite_WeeklyQuiz_Done", "Lite_WeeklyQuiz_Confirm", "Lite_Close_Noop"]
+  },
+  "Lite_WeeklyQuiz_Done": {
+    "recognition": "OCR",
+    "expected": "已完成",
+    "roi": [560, 320, 240, 120],
+    "action": "DoNothing"
+  },
+  "Lite_WeeklyQuiz_Confirm": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [450, 480, 380, 120],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Lite_Dismiss_Reward", "Lite_Close_Noop"]
+  },
+  "Lite_Mirage": {
+    "recognition": "OCR",
+    "expected": "万象虚境",
+    "roi": [280, 160, 280, 120],
+    "action": "Click",
+    "target": [425, 520, 10, 10],
+    "post_delay": 1500,
+    "next": ["Lite_Mirage_Check", "Lite_Close_Noop"]
+  },
+  "Lite_Mirage_Check": {
+    "recognition": "OCR",
+    "expected": ["幽寒之槛", "减负次数", "第6层"],
+    "roi": [230, 140, 450, 420],
+    "action": "Click",
+    "target": [990, 540, 10, 10],
+    "post_delay": 300,
+    "next": ["Lite_Mirage_Add2"]
+  },
+  "Lite_Mirage_Add2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [990, 540, 10, 10],
+    "post_delay": 300,
+    "next": ["Lite_Mirage_Add3"]
+  },
+  "Lite_Mirage_Add3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [990, 540, 10, 10],
+    "post_delay": 300,
+    "next": ["Lite_Mirage_Add4"]
+  },
+  "Lite_Mirage_Add4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [990, 540, 10, 10],
+    "post_delay": 500,
+    "next": ["Lite_Mirage_Confirm"]
+  },
+  "Lite_Mirage_Confirm": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [740, 580, 320, 110],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Lite_Dismiss_Reward", "Lite_Close_Noop"]
+  },
+  "Lite_Dismiss_Reward": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 1000
+  },
+  "Lite_Close_Noop": {
+    "recognition": "DirectHit",
+    "action": "DoNothing"
+  },
+  "Lite_Close": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [640, 620, 10, 10],
+    "post_delay": 1000,
+    "next": ["Lite_Back_Bridge"]
+  },
+  "Lite_Back_Bridge": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [210, 40, 10, 10],
+    "post_delay": 2500
+  }
+}

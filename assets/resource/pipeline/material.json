@@ -1,0 +1,63 @@
+{
+  "Material_Start": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [60, 155, 10, 10],
+    "post_delay": 2500,
+    "next": ["Material_Already_Done", "Material_Find_Task", "Material_Back_Bridge"]
+  },
+  "Material_Find_Task": {
+    "recognition": "OCR",
+    "expected": "材料活动",
+    "roi": [200, 150, 550, 450],
+    "action": "DoNothing",
+    "next": ["Material_Already_Done", "Material_Click_Go", "Material_Back_Bridge"]
+  },
+  "Material_Already_Done": {
+    "recognition": "OCR",
+    "expected": "已完成",
+    "roi": [560, 460, 180, 120],
+    "action": "Click",
+    "target": [210, 40, 10, 10],
+    "post_delay": 2000
+  },
+  "Material_Click_Go": {
+    "recognition": "OCR",
+    "expected": "前往",
+    "roi": [560, 460, 180, 120],
+    "action": "Click",
+    "post_delay": 2500,
+    "next": ["Material_Click_Lite", "Material_Back_Bridge"]
+  },
+  "Material_Click_Lite": {
+    "recognition": "OCR",
+    "expected": "一键减负",
+    "roi": [1050, 620, 220, 90],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Material_Confirm_Lite"]
+  },
+  "Material_Confirm_Lite": {
+    "recognition": "OCR",
+    "expected": "减负",
+    "roi": [460, 470, 360, 110],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Material_Dismiss_Reward"]
+  },
+  "Material_Dismiss_Reward": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Material_Back_Bridge"]
+  },
+  "Material_Back_Bridge": {
+    "recognition": "OCR",
+    "expected": "主菜单",
+    "roi": [130, 10, 180, 70],
+    "action": "Click",
+    "post_delay": 2500
+  }
+}

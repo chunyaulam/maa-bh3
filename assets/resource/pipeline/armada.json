@@ -1,0 +1,97 @@
+{
+  "Armada_Start": {
+    "recognition": "OCR",
+    "expected": "舰团",
+    "roi": [760, 640, 200, 75],
+    "action": "Click",
+    "post_delay": 2500,
+    "next": ["Armada_Open_Recycle"]
+  },
+  "Armada_Open_Recycle": {
+    "recognition": "OCR",
+    "expected": "委托回收",
+    "roi": [390, 610, 220, 90],
+    "action": "Click",
+    "post_delay": 2000,
+    "next": ["Armada_Check_Zero", "Armada_Request_New", "Armada_Submit_Tap"]
+  },
+  "Armada_Check_Zero": {
+    "recognition": "OCR",
+    "expected": "0/8",
+    "roi": [1120, 610, 150, 90],
+    "action": "DoNothing",
+    "next": ["Armada_Pool_Tab"]
+  },
+  "Armada_Request_New": {
+    "recognition": "OCR",
+    "expected": "0/1",
+    "roi": [50, 610, 260, 90],
+    "action": "Click",
+    "target": [145, 650, 10, 10],
+    "post_delay": 1500,
+    "next": ["Armada_Accept_First"]
+  },
+  "Armada_Accept_First": {
+    "recognition": "OCR",
+    "expected": "接受",
+    "roi": [1010, 220, 220, 110],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Armada_Check_Zero", "Armada_Submit_Tap"]
+  },
+  "Armada_Submit_Tap": {
+    "recognition": "OCR",
+    "expected": "提交",
+    "roi": [830, 600, 250, 95],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Armada_Submit_Confirm"]
+  },
+  "Armada_Submit_Confirm": {
+    "recognition": "OCR",
+    "expected": "提交委托",
+    "roi": [640, 510, 320, 110],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Armada_Submit_Dismiss", "Armada_Check_Zero", "Armada_Request_New", "Armada_Submit_Tap"]
+  },
+  "Armada_Submit_Dismiss": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 800,
+    "next": ["Armada_Check_Zero", "Armada_Request_New", "Armada_Submit_Tap"]
+  },
+  "Armada_Pool_Tab": {
+    "recognition": "OCR",
+    "expected": "舰团奖池",
+    "roi": [1090, 180, 180, 110],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Armada_Pool_Claim", "Armada_Back_Bridge"]
+  },
+  "Armada_Pool_Claim": {
+    "recognition": "OCR",
+    "expected": "领取",
+    "roi": [760, 600, 300, 95],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Armada_Pool_Dismiss", "Armada_Back_Bridge"]
+  },
+  "Armada_Pool_Dismiss": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Armada_Back_Bridge"]
+  },
+  "Armada_Back_Bridge": {
+    "recognition": "OCR",
+    "expected": "主菜单",
+    "roi": [130, 10, 180, 70],
+    "action": "Click",
+    "post_delay": 2500
+  }
+}
