@@ -10,5 +10,6 @@ __pycache__/
 
 # Runtime screenshots & debug logs
 *.png
+!docs/*.png
 debug/
 *.log

@@ -2,7 +2,9 @@
 
 English | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md)
 
-Honkai Impact 3rd (CN server, `com.miHoYo.enterprise.NGHSoD`) non-combat daily & weekly task automation tool powered by **MaaFramework (Python SDK)** and **ADB**, designed for `redroid` Android containers (supports both `linux/arm64` and `linux/amd64`).
+Honkai Impact 3rd (CN server, `com.miHoYo.enterprise.NGHSoD`) non-combat daily & weekly task automation tool powered by **MaaFramework (Python SDK)**, **scrcpy-server**, and **FastAPI**, designed for `redroid` Android containers (supports both `linux/arm64` and `linux/amd64`).
+
+![maa-bh3 Web Dashboard](docs/dashboard.png)
 
 ---
 
@@ -19,8 +21,8 @@ Honkai Impact 3rd (CN server, `com.miHoYo.enterprise.NGHSoD`) non-combat daily &
 | **Pipeline** | `claim` & `exit` | ✅ Done | Claim BP tasks, `600` activity chests, unlocked Pioneer BP rewards, `force-stop` exit (verified) |
 | **Pipeline** | `lite` & `home` (Expedition) | 🚧 In Progress | Implemented (`Sim Battle`, `Weekly Quiz`, `Universal Mirage ×5`, `Expedition + Stamina Refill`); needs fast-skip tuning when already cleared |
 | **Testing** | 0% → 100% Cold-Start Run | ⬜ Planned | Full end-to-end verification after daily 04:00 reset |
-| **Web UI** | FastAPI Dashboard & SSE | ⬜ Planned | Task checklist, live status badges, Start/Stop, real-time log stream, cron scheduler |
-| **Web UI** | Live Screen & Remote Control | ⬜ Planned | Built-in MJPEG live stream (default ON, with pause/resume toggle) + web tap/swipe control |
+| **Web UI** | FastAPI Dashboard & SSE | ✅ Done | Module checklist & Start/Stop, SSE live logs, Settings modal (server-persisted `zh-TW`/`zh-CN`/`en`, device address, daily `0 6 * * *` cron), mobile-responsive layout |
+| **Web UI** | Live Screen & Remote Control | ✅ Done | Built-in `scrcpy-server 4.0` + `PyAV` MJPEG live stream (with FPS counter, pause/resume toggle), web tap/swipe control, Android Back/Home/Recents icon keys |
 | **Deploy** | Docker Multi-Arch | ⬜ Planned | `Dockerfile` & `docker-compose.yml` supporting `linux/arm64` and `linux/amd64` |
 
 ---
@@ -33,6 +35,29 @@ Honkai Impact 3rd (CN server, `com.miHoYo.enterprise.NGHSoD`) non-combat daily &
 - **Material Events (材料活动)**: Runs daily LITE sweep.
 - **Armada (舰团)**: Requests new commissions if needed, submits all `8/8` Recycling Commissions, and claims the Armada Pool.
 - **Reward Claim & Exit**: Claims all completed Battle Pass tasks, daily `600` activity chests, unlocked Pioneer BP rewards, and force-stops the game.
+- **Web Dashboard**: Real-time `scrcpy-server` live screen stream with FPS counter, pause/resume toggle, interactive click/swipe & Android navigation buttons, live logs, and cron scheduling.
+
+---
+
+## Project Structure
+
+```text
+maa-bh3/
+├── assets/
+│   ├── scrcpy-server           # scrcpy-server v4.0 binary pushed to redroid for live streaming
+│   └── resource/
+│       ├── model/ocr/          # ppocr_v4 Chinese OCR models (det.onnx, rec.onnx, keys.txt)
+│       └── pipeline/           # MaaFramework JSON pipelines (startup, lite, home, material, armada, claim)
+├── src/
+│   ├── config.py               # YAML config loader/saver
+│   ├── runner.py               # MaaFramework Tasker & AdbController wrapper
+│   ├── stream.py               # scrcpy-server (H.264) + PyAV -> MJPEG live streamer
+│   └── web.py                  # FastAPI dashboard, SSE logs/status, MJPEG video, APScheduler
+├── static/
+│   └── index.html              # Single-page Web Dashboard UI (zh-TW / zh-CN / en)
+├── config.yaml.example         # Sample configuration file
+└── pyproject.toml              # Project dependencies (managed by uv)
+```
 
 ---
 
@@ -67,7 +92,13 @@ Copy the sample config and set your `redroid` address and `adb` path:
 cp config.yaml.example config.yaml
 ```
 
-### 4. Run
+### 4. Run Web Dashboard
+```bash
+uv run python -m src.web
+```
+Open `http://127.0.0.1:8000` in your browser.
+
+### 5. CLI Usage (Optional)
 ```bash
 # Test ADB connection and screencap
 uv run python -m src.test_connection
@@ -81,3 +112,19 @@ uv run python -m src.runner --modules lite home armada claim
 ```
 
 Available modules: `startup`, `lite`, `home`, `material`, `armada`, `claim`, `exit`.
+
+---
+
+## Acknowledgements
+
+- [Genymobile/scrcpy](https://github.com/Genymobile/scrcpy) (Apache-2.0) — `assets/scrcpy-server` (`v4.0`) used for low-latency H.264 screen streaming
+- [MaaXYZ/MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [MaaXYZ/MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) — automation engine and `ppocr_v4` OCR models
+- [MaaXYZ/MAABH3](https://github.com/MaaXYZ/MAABH3) — Honkai Impact 3rd pipeline design reference
+- [PyAV](https://github.com/PyAV-Org/PyAV) & [FastAPI](https://github.com/fastapi/fastapi)
+
+---
+
+## License & Disclaimer
+
+- This project is licensed under the [MIT License](LICENSE). (`assets/scrcpy-server` is distributed under the Apache-2.0 License by Genymobile.)
+- **Disclaimer**: This tool is for personal and educational use only. *Honkai Impact 3rd* trademarks and game assets belong to miHoYo / HoYoverse.

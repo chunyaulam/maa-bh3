@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>maa-bh3 Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #181b23;
+      --border: #2a2f3d;
+      --text: #e6e9f0;
+      --muted: #8b93a7;
+      --accent: #4f8cff;
+      --green: #2ecc71;
+      --yellow: #f1c40f;
+      --red: #e74c3c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; }
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #252a38;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill.running { background: rgba(79,140,255,0.2); color: var(--accent); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, select {
+      border: 1px solid var(--border);
+      background: #232836;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    button:hover, select:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.danger { background: var(--red); border-color: var(--red); color: #fff; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    main {
+      display: grid;
+      grid-template-columns: minmax(440px, 1.15fr) 1fr;
+      gap: 16px;
+      padding: 16px 20px;
+      max-width: 1440px;
+      margin: 0 auto;
+      align-items: stretch;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-logs {
+      grid-column: 1 / -1;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+      .card-logs { grid-column: 1; }
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: #12151c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .task-item label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
+    .module-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .module-actions button { flex: 1; }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #252a38;
+      color: var(--muted);
+    }
+    .badge.running { background: rgba(79,140,255,0.2); color: var(--accent); }
+    .badge.done { background: rgba(46,204,113,0.18); color: var(--green); }
+    .badge.failed { background: rgba(231,76,60,0.2); color: var(--red); }
+    .badge.pending { background: rgba(241,196,15,0.15); color: var(--yellow); }
+    .video-row {
+      display: flex;
+      gap: 10px;
+      flex: 1;
+      align-items: stretch;
+    }
+    .video-wrap {
+      position: relative;
+      background: #090b0f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      flex: 1;
+      min-height: 220px;
+      max-height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .screen-toolbar {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+    }
+    .video-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: crosshair;
+      display: block;
+    }
+    .paused-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 17, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .paused-overlay.show { display: flex; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; }
+    .logs {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      width: 100%;
+      height: 240px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 13px; }
+    .field input[type="text"], .field select {
+      background: #12151c;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span id="titleText">maa-bh3 控制台</span>
+      <span id="runPill" class="pill">待機中</span>
+    </div>
+    <div class="actions">
+      <a href="https://github.com/chunyaulam/maa-bh3" target="_blank" rel="noopener noreferrer" title="GitHub: chunyaulam/maa-bh3" style="text-decoration:none;">
+        <button type="button" style="display:flex; align-items:center; gap:6px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span>GitHub</span>
+        </button>
+      </a>
+      <button id="settingsBtn" onclick="openSettings()" title="Settings" style="display:flex; align-items:center; gap:6px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span id="settingsBtnText">設定</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Modules -->
+    <div class="card">
+      <h2><span id="hdrModules">任務模組</span></h2>
+      <div id="moduleList" class="task-list"></div>
+      <div class="module-actions">
+        <button id="startBtn" class="primary" onclick="startRun()">開始任務</button>
+        <button id="stopBtn" class="danger" onclick="stopRun()" disabled>停止</button>
+      </div>
+    </div>
+
+    <!-- 2. Live Screen -->
+    <div class="card">
+      <h2>
+        <span id="hdrScreen">即時畫面</span>
+        <span style="display:flex; align-items:center; gap:6px;">
+          <span id="fpsBadge" class="pill">0.0 FPS</span>
+          <span id="streamState" class="pill">串流中</span>
+          <button id="streamBtn" onclick="toggleStream()" style="padding:4px 10px; font-size:12px;">暫停串流</button>
+        </span>
+      </h2>
+      <div class="video-row">
+        <div class="video-wrap">
+          <img id="videoStream" src="/api/video" alt="redroid live screen" draggable="false" />
+          <div id="pausedOverlay" class="paused-overlay">串流已暫停</div>
+        </div>
+        <div class="screen-toolbar">
+          <button id="btnBack" class="icon-btn" onclick="sendKey(4)" title="返回" aria-label="Back">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/></svg>
+          </button>
+          <button id="btnHome" class="icon-btn" onclick="sendKey(3)" title="主畫面" aria-label="Home">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/></svg>
+          </button>
+          <button id="btnMenu" class="icon-btn" onclick="sendKey(187)" title="多工選單" aria-label="Recents">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="screenHint" class="hint">待機時可直接喺畫面點擊或拖曳，遙控 redroid 點擊／滑動。</div>
+    </div>
+
+    <!-- 3. Logs (100% width) -->
+    <div class="card card-logs">
+      <h2>
+        <span id="hdrLogs">執行日誌</span>
+        <button id="clearLogBtn" onclick="clearLogs()">清除</button>
+      </h2>
+      <div id="logBox" class="logs"></div>
+    </div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettings()">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="hdrConfig">設定</span>
+        <button onclick="closeSettings()" style="padding: 4px 10px;">✕</button>
+      </div>
+      <div class="field">
+        <label id="lblLanguage">語言 / Language</label>
+        <select id="langSelect" onchange="changeLanguage(this.value)">
+          <option value="zh-TW">繁體中文</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="lblAddress">redroid 位址 (IP:Port)</label>
+        <input id="cfgAddress" type="text" placeholder="192.168.1.100:5555" />
+      </div>
+      <div class="field">
+        <label><input id="cfgSchedEnabled" type="checkbox" /> <span id="lblSchedEnabled">啟用每日定時執行</span></label>
+      </div>
+      <div class="field">
+        <label id="lblCron">Cron 排程表達式</label>
+        <input id="cfgCron" type="text" placeholder="0 6 * * *" />
+      </div>
+      <div class="actions" style="justify-content: flex-end; margin-top: 14px;">
+        <button id="cancelCfgBtn" onclick="closeSettings()">關閉</button>
+        <button id="saveCfgBtn" class="primary" onclick="saveConfig()">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      "zh-TW": {
+        title: "maa-bh3 控制台",
+        idle: "待機中",
+        running: "執行中: ",
+        settingsBtn: "設定",
+        pauseStream: "暫停串流",
+        resumeStream: "繼續串流",
+        streaming: "串流中",
+        paused: "已暫停",
+        pausedOverlay: "串流已暫停",
+        start: "開始任務",
+        stop: "停止",
+        hdrModules: "任務模組",
+        hdrConfig: "裝置、語言與排程設定",
+        lblLanguage: "語言",
+        lblAddress: "redroid 位址 (IP:Port)",
+        lblSchedEnabled: "啟用每日定時執行",
+        lblCron: "Cron 排程表達式",
+        saveCfg: "儲存設定",
+        cancelCfg: "關閉",
+        hdrScreen: "即時畫面",
+        hdrLogs: "執行日誌",
+        clear: "清除",
+        btnBack: "返回",
+        btnHome: "主畫面",
+        btnMenu: "多工選單",
+        screenHint: "待機時可直接喺畫面點擊或拖曳，遙控 redroid 點擊／滑動。",
+        cfgSaved: "[Web] 設定已儲存。",
+        langSaved: "[Web] 語言已切換並儲存於伺服器。",
+        statusMap: { idle: "待機", pending: "等待中", running: "執行中", done: "完成", failed: "失敗", skipped: "略過" },
+        modules: {
+          startup: "啟動與彈窗處理（每日）",
+          lite: "一鍵減負（每日／每週）",
+          home: "家園：金幣、打工、遠征（每日）",
+          material: "材料活動減負（每日）",
+          armada: "艦團委託 8/8 ＋ 獎池（每日）",
+          claim: "領取任務、600 寶箱與作戰獎勵（每日）",
+          exit: "退出遊戲（每日）"
+        }
+      },
+      "zh-CN": {
+        title: "maa-bh3 控制台",
+        idle: "待机中",
+        running: "运行中: ",
+        settingsBtn: "设置",
+        pauseStream: "暂停串流",
+        resumeStream: "继续串流",
+        streaming: "串流中",
+        paused: "已暂停",
+        pausedOverlay: "串流已暂停",
+        start: "开始任务",
+        stop: "停止",
+        hdrModules: "任务模块",
+        hdrConfig: "设备、语言与排程设置",
+        lblLanguage: "语言",
+        lblAddress: "redroid 地址 (IP:Port)",
+        lblSchedEnabled: "启用每日定时执行",
+        lblCron: "Cron 排程表达式",
+        saveCfg: "保存设置",
+        cancelCfg: "关闭",
+        hdrScreen: "实时画面",
+        hdrLogs: "运行日志",
+        clear: "清除",
+        btnBack: "返回",
+        btnHome: "主画面",
+        btnMenu: "多任务菜单",
+        screenHint: "待机时可直接在画面点击或拖拽，遥控 redroid 点击／滑动。",
+        cfgSaved: "[Web] 设置已保存。",
+        langSaved: "[Web] 语言已切换并保存于服务器。",
+        statusMap: { idle: "待机", pending: "等待中", running: "运行中", done: "完成", failed: "失败", skipped: "跳过" },
+        modules: {
+          startup: "启动与弹窗处理（每日）",
+          lite: "一键减负（每日／每周）",
+          home: "家园：金币、打工、远征（每日）",
+          material: "材料活动减负（每日）",
+          armada: "舰团委托 8/8 ＋ 奖池（每日）",
+          claim: "领取任务、600 宝箱与作战奖励（每日）",
+          exit: "退出游戏（每日）"
+        }
+      },
+      "en": {
+        title: "maa-bh3 Dashboard",
+        idle: "Idle",
+        running: "Running: ",
+        settingsBtn: "Settings",
+        pauseStream: "Pause Stream",
+        resumeStream: "Resume Stream",
+        streaming: "Streaming",
+        paused: "Paused",
+        pausedOverlay: "Stream Paused",
+        start: "Start Tasks",
+        stop: "Stop",
+        hdrModules: "Modules",
+        hdrConfig: "Device, Language & Schedule",
+        lblLanguage: "Language",
+        lblAddress: "redroid Address (IP:Port)",
+        lblSchedEnabled: "Enable Daily Schedule",
+        lblCron: "Cron Expression",
+        saveCfg: "Save Config",
+        cancelCfg: "Close",
+        hdrScreen: "Live Screen",
+        hdrLogs: "Logs",
+        clear: "Clear",
+        btnBack: "Back",
+        btnHome: "Home",
+        btnMenu: "Recents / Menu",
+        screenHint: "Click or drag on the screen when idle to tap/swipe on redroid.",
+        cfgSaved: "[Web] Config saved.",
+        langSaved: "[Web] Language saved on server.",
+        statusMap: { idle: "idle", pending: "pending", running: "running", done: "done", failed: "failed", skipped: "skipped" },
+        modules: {
+          startup: "Startup & Popups (Daily)",
+          lite: "One-Click LITE (Daily / Weekly)",
+          home: "Home: Coins, Errands & Expedition (Daily)",
+          material: "Material Events LITE (Daily)",
+          armada: "Armada 8/8 & Pool (Daily)",
+          claim: "Claim Tasks, 600 Chests & BP (Daily)",
+          exit: "Exit Game (Daily)"
+        }
+      }
+    };
+
+    let currentLang = "zh-TW";
+    let appConfig = null;
+    let streamPaused = false;
+    let streamFps = 0.0;
+    let resolution = { width: 1280, height: 720 };
+    let statuses = {};
+    let lastRunState = { running: false, current_module: null };
+
+    function t() {
+      return I18N[currentLang] || I18N["zh-TW"];
+    }
+
+    function openSettings() {
+      document.getElementById("settingsModal").classList.add("show");
+    }
+
+    function closeSettings() {
+      document.getElementById("settingsModal").classList.remove("show");
+    }
+
+    function applyTranslations() {
+      const tr = t();
+      document.title = tr.title;
+      document.getElementById("titleText").textContent = tr.title;
+      document.getElementById("settingsBtnText").textContent = tr.settingsBtn;
+      document.getElementById("startBtn").textContent = tr.start;
+      document.getElementById("stopBtn").textContent = tr.stop;
+      document.getElementById("hdrModules").textContent = tr.hdrModules;
+      document.getElementById("hdrConfig").textContent = tr.hdrConfig;
+      document.getElementById("lblLanguage").textContent = tr.lblLanguage;
+      document.getElementById("lblAddress").textContent = tr.lblAddress;
+      document.getElementById("lblSchedEnabled").textContent = tr.lblSchedEnabled;
+      document.getElementById("lblCron").textContent = tr.lblCron;
+      document.getElementById("saveCfgBtn").textContent = tr.saveCfg;
+      document.getElementById("cancelCfgBtn").textContent = tr.cancelCfg;
+      document.getElementById("hdrScreen").textContent = tr.hdrScreen;
+      document.getElementById("hdrLogs").textContent = tr.hdrLogs;
+      document.getElementById("clearLogBtn").textContent = tr.clear;
+      document.getElementById("btnBack").title = tr.btnBack;
+      document.getElementById("btnHome").title = tr.btnHome;
+      document.getElementById("btnMenu").title = tr.btnMenu;
+      document.getElementById("screenHint").textContent = tr.screenHint;
+      document.getElementById("pausedOverlay").textContent = tr.pausedOverlay;
+      document.getElementById("langSelect").value = currentLang;
+
+      const pill = document.getElementById("runPill");
+      pill.textContent = lastRunState.running ? (tr.running + (lastRunState.current_module || "...")) : tr.idle;
+      document.getElementById("streamBtn").textContent = streamPaused ? tr.resumeStream : tr.pauseStream;
+      document.getElementById("streamState").textContent = streamPaused ? tr.paused : tr.streaming;
+      renderModules();
+    }
+
+    async function changeLanguage(lang) {
+      currentLang = lang;
+      if (appConfig) {
+        appConfig.web = appConfig.web || {};
+        appConfig.web.language = lang;
+      }
+      applyTranslations();
+      const res = await fetch("/api/language", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language: lang })
+      });
+      if (res.ok) appendLog(t().langSaved);
+    }
+
+    function renderModules() {
+      const tr = t();
+      const el = document.getElementById("moduleList");
+      const checkedMap = {};
+      el.querySelectorAll("input[type=checkbox]").forEach(cb => { checkedMap[cb.value] = cb.checked; });
+      el.innerHTML = "";
+      Object.entries(tr.modules).forEach(([key, label]) => {
+        const checked = key in checkedMap ? checkedMap[key] : true;
+        const st = statuses[key] || "idle";
+        const stLabel = (tr.statusMap && tr.statusMap[st]) || st;
+        const row = document.createElement("div");
+        row.className = "task-item";
+        row.innerHTML = `
+          <label>
+            <input type="checkbox" value="${key}" ${checked ? "checked" : ""} />
+            <span>${label}</span>
+          </label>
+          <span class="badge ${st}">${stLabel}</span>
+        `;
+        el.appendChild(row);
+      });
+    }
+
+    function applyStatus(data) {
+      lastRunState = { running: Boolean(data.running), current_module: data.current_module };
+      const tr = t();
+      const pill = document.getElementById("runPill");
+      const startBtn = document.getElementById("startBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      if (data.running) {
+        pill.textContent = tr.running + (data.current_module || "...");
+        pill.classList.add("running");
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+      } else {
+        pill.textContent = tr.idle;
+        pill.classList.remove("running");
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+      }
+      if (data.statuses) {
+        statuses = data.statuses;
+        renderModules();
+      }
+      if (typeof data.stream_fps === "number") {
+        updateFps(data.stream_fps);
+      }
+      if (typeof data.stream_paused === "boolean") {
+        setStreamUI(data.stream_paused);
+      }
+    }
+
+    function updateFps(fps) {
+      streamFps = Number(fps || 0);
+      document.getElementById("fpsBadge").textContent = streamFps.toFixed(1) + " FPS";
+    }
+
+    function setStreamUI(paused) {
+      const tr = t();
+      if (streamPaused === paused && document.getElementById("videoStream").dataset.init) return;
+      streamPaused = paused;
+      const img = document.getElementById("videoStream");
+      const btn = document.getElementById("streamBtn");
+      const state = document.getElementById("streamState");
+      const overlay = document.getElementById("pausedOverlay");
+      img.dataset.init = "1";
+      if (paused) {
+        img.src = "/api/screenshot?t=" + Date.now();
+        btn.textContent = tr.resumeStream;
+        state.textContent = tr.paused;
+        overlay.classList.add("show");
+      } else {
+        img.src = "/api/video?t=" + Date.now();
+        btn.textContent = tr.pauseStream;
+        state.textContent = tr.streaming;
+        overlay.classList.remove("show");
+      }
+    }
+
+    function appendLog(line) {
+      const box = document.getElementById("logBox");
+      box.textContent += line + "\n";
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearLogs() {
+      document.getElementById("logBox").textContent = "";
+    }
+
+    async function toggleStream() {
+      const res = await fetch("/api/stream/toggle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paused: !streamPaused })
+      });
+      const data = await res.json();
+      setStreamUI(data.stream_paused);
+    }
+
+    async function startRun() {
+      const selected = Array.from(document.querySelectorAll("#moduleList input:checked")).map(i => i.value);
+      await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ modules: selected })
+      });
+    }
+
+    async function stopRun() {
+      await fetch("/api/stop", { method: "POST" });
+    }
+
+    async function sendKey(key) {
+      await fetch("/api/key", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key })
+      });
+    }
+
+    async function saveConfig() {
+      if (!appConfig) return;
+      appConfig.device.address = document.getElementById("cfgAddress").value.trim();
+      appConfig.schedule.enabled = document.getElementById("cfgSchedEnabled").checked;
+      appConfig.schedule.cron = document.getElementById("cfgCron").value.trim();
+      appConfig.web = appConfig.web || {};
+      appConfig.web.language = currentLang;
+      const res = await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(appConfig)
+      });
+      if (res.ok) {
+        appendLog(t().cfgSaved);
+        closeSettings();
+      }
+    }
+
+    const videoEl = document.getElementById("videoStream");
+    let dragStart = null;
+
+    function toDeviceCoords(evt) {
+      const rect = videoEl.getBoundingClientRect();
+      const w = videoEl.naturalWidth || resolution.width || 1280;
+      const h = videoEl.naturalHeight || resolution.height || 720;
+      const scale = Math.min(rect.width / w, rect.height / h);
+      const dispW = w * scale;
+      const dispH = h * scale;
+      const offsetX = (rect.width - dispW) / 2;
+      const offsetY = (rect.height - dispH) / 2;
+      const x = Math.round(((evt.clientX - rect.left - offsetX) / dispW) * w);
+      const y = Math.round(((evt.clientY - rect.top - offsetY) / dispH) * h);
+      return {
+        x: Math.max(0, Math.min(w - 1, x)),
+        y: Math.max(0, Math.min(h - 1, y))
+      };
+    }
+
+    videoEl.addEventListener("mousedown", e => { dragStart = toDeviceCoords(e); });
+    videoEl.addEventListener("mouseup", async e => {
+      if (!dragStart) return;
+      const end = toDeviceCoords(e);
+      const dist = Math.hypot(end.x - dragStart.x, end.y - dragStart.y);
+      if (dist < 20) {
+        await fetch("/api/tap", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ x: end.x, y: end.y })
+        });
+      } else {
+        await fetch("/api/swipe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ x1: dragStart.x, y1: dragStart.y, x2: end.x, y2: end.y, duration: 300 })
+        });
+      }
+      dragStart = null;
+    });
+
+    async function init() {
+      const res = await fetch("/api/status");
+      const data = await res.json();
+      appConfig = data.config;
+      if (appConfig.web && appConfig.web.language && I18N[appConfig.web.language]) {
+        currentLang = appConfig.web.language;
+      }
+      if (data.resolution && data.resolution.width) resolution = data.resolution;
+      document.getElementById("cfgAddress").value = appConfig.device.address || "";
+      document.getElementById("cfgSchedEnabled").checked = Boolean(appConfig.schedule.enabled);
+      document.getElementById("cfgCron").value = appConfig.schedule.cron || "0 6 * * *";
+      (data.logs || []).forEach(appendLog);
+      applyTranslations();
+      applyStatus(data);
+
+      const sse = new EventSource("/api/stream");
+      sse.addEventListener("status", e => applyStatus(JSON.parse(e.data)));
+      sse.addEventListener("fps", e => updateFps(JSON.parse(e.data).stream_fps));
+      sse.addEventListener("log", e => appendLog(JSON.parse(e.data).line));
+    }
+
+    init();
+  </script>
+</body>
+</html>

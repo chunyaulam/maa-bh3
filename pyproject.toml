@@ -5,6 +5,7 @@ description = "Add your description here"
 requires-python = ">=3.13"
 dependencies = [
     "apscheduler>=3.11.3",
+    "av>=19.0.2",
     "fastapi>=0.165.0",
     "maafw>=5.16.1",
     "pillow>=13.0.0",

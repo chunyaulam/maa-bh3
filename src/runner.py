@@ -1,4 +1,5 @@
 import argparse
+import io
 import threading
 import time
 from dataclasses import dataclass, field
@@ -47,6 +48,9 @@ class BH3Runner:
         self.on_status = on_status
         self.state = RunState()
         self._stop_event = threading.Event()
+        self._ctrl_lock = threading.Lock()
+        self._latest_jpeg: bytes | None = None
+        self._resolution: tuple[int, int] = (1280, 720)
         self._controller: AdbController | None = None
         self._resource: Resource | None = None
         self._tasker: Tasker | None = None
@@ -64,6 +68,12 @@ class BH3Runner:
     def _emit_status(self) -> None:
         if self.on_status:
             self.on_status(self.state)
+
+    def reload_config(self) -> None:
+        self.cfg = load_config()
+        self._controller = None
+        self._resource = None
+        self._tasker = None
 
     def connect(self) -> None:
         if self._tasker is not None:
@@ -98,6 +108,67 @@ class BH3Runner:
         self._tasker = tasker
         self.log("MaaFramework Tasker initialized.")
 
+    def _update_cached_jpeg(self, img_array: Any, save_path: Path | None = None) -> bytes:
+        img = Image.fromarray(img_array[:, :, ::-1])
+        self._resolution = img.size
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=75)
+        jpeg = buf.getvalue()
+        self._latest_jpeg = jpeg
+        if save_path is not None:
+            img.save(save_path)
+        return jpeg
+
+    def get_latest_jpeg(self) -> bytes | None:
+        if self._latest_jpeg is not None:
+            return self._latest_jpeg
+        if LATEST_SCREENSHOT_PATH.exists():
+            return LATEST_SCREENSHOT_PATH.read_bytes()
+        return None
+
+    def get_resolution(self) -> tuple[int, int]:
+        return self._resolution
+
+    def grab_jpeg(self) -> bytes | None:
+        """Capture a fresh JPEG frame when idle (thread-safe)."""
+        if self.state.running:
+            return self.get_latest_jpeg()
+        with self._ctrl_lock:
+            self.connect()
+            assert self._controller is not None
+            cap = self._controller.post_screencap()
+            cap.wait()
+            if not cap.succeeded:
+                return self.get_latest_jpeg()
+            return self._update_cached_jpeg(self._controller.cached_image)
+
+    def tap(self, x: int, y: int) -> bool:
+        """Send a tap at device coordinates (x, y)."""
+        with self._ctrl_lock:
+            self.connect()
+            assert self._controller is not None
+            job = self._controller.post_click(x, y)
+            job.wait()
+            return job.succeeded
+
+    def swipe(self, x1: int, y1: int, x2: int, y2: int, duration: int = 300) -> bool:
+        """Send a swipe from (x1, y1) to (x2, y2)."""
+        with self._ctrl_lock:
+            self.connect()
+            assert self._controller is not None
+            job = self._controller.post_swipe(x1, y1, x2, y2, duration)
+            job.wait()
+            return job.succeeded
+
+    def press_key(self, key: int) -> bool:
+        """Send an Android keyevent (e.g. 3=Home, 4=Back, 187=Recents/Menu)."""
+        with self._ctrl_lock:
+            self.connect()
+            assert self._controller is not None
+            job = self._controller.post_click_key(key)
+            job.wait()
+            return job.succeeded
+
     def capture_screen(self, save_path: Path = LATEST_SCREENSHOT_PATH) -> Path | None:
         if self._controller is None:
             return None
@@ -105,8 +176,7 @@ class BH3Runner:
         cap.wait()
         if not cap.succeeded:
             return None
-        img = Image.fromarray(self._controller.cached_image[:, :, ::-1])
-        img.save(save_path)
+        self._update_cached_jpeg(self._controller.cached_image, save_path=save_path)
         return save_path
 
     def run_entry(self, entry: str, override: dict[str, Any] | None = None) -> bool:

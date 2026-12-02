@@ -2,7 +2,9 @@
 
 [English](README.md) | [繁體中文](README.zh-TW.md) | 简体中文
 
-基于 **MaaFramework (Python SDK)** 与 **ADB** 的《崩坏3》（国服，`com.miHoYo.enterprise.NGHSoD`）非战斗日常与每周任务自动化工具，专为 `redroid` Android 容器设计（支持 `linux/arm64` 及 `linux/amd64`）。
+基于 **MaaFramework (Python SDK)**、**scrcpy-server** 与 **FastAPI** 的《崩坏3》（国服，`com.miHoYo.enterprise.NGHSoD`）非战斗日常与每周任务自动化工具，专为 `redroid` Android 容器设计（支持 `linux/arm64` 及 `linux/amd64`）。
+
+![maa-bh3 Web 控制台](docs/dashboard.png)
 
 ---
 
@@ -19,8 +21,8 @@
 | **Pipeline** | `claim` 与 `exit` | ✅ 已完成 | 领取作战任务、`600` 活跃度宝箱、先锋凭证奖励并 `force-stop` 退出（已实机验证） |
 | **Pipeline** | `lite` 与 `home`（远征） | 🚧 进行中 | 已实现（模拟作战室、每周答题、万象虚境 `×5`、远征＋体力药水补充）；需补齐“当日已清”快速跳过判定 |
 | **测试** | 0% → 100% 冷启动实测 | ⬜ 未完成 | 待每日 04:00 刷新后进行完整全自动实机验证 |
-| **Web UI** | FastAPI Dashboard 与排程 | ⬜ 未完成 | 任务勾选与状态徽章、Start/Stop、SSE 实时日志、APScheduler 定时排程 |
-| **Web UI** | 网页画面串流与遥控 | ⬜ 未完成 | 内置 MJPEG 串流（默认开启，支持暂停／继续）＋ 网页点击／滑动遥控 |
+| **Web UI** | FastAPI Dashboard 与排程 | ✅ 已完成 | 模块勾选与 Start/Stop、SSE 实时日志、设置 Modal（服务器记忆 `zh-TW`/`zh-CN`/`en`、设备地址、默认每日 `0 6 * * *` 排程）、手机响应式布局 |
+| **Web UI** | 网页画面串流与遥控 | ✅ 已完成 | 内置 `scrcpy-server 4.0` + `PyAV` MJPEG 串流（含 FPS 显示、暂停／继续开关）、网页点击／滑动遥控、Android 返回／主画面／多任务图标键 |
 | **部署** | Docker 多架构支持 | ⬜ 未完成 | 支持 `linux/arm64` 与 `linux/amd64` 的 `Dockerfile` 与 `docker-compose.yml` |
 
 ---
@@ -33,6 +35,29 @@
 - **材料活动**：执行日常“一键减负”。
 - **舰团**：自动申请新委托、循环提交全部 `8/8` 次委托回收，并领取舰团奖池。
 - **结算领奖与退出**：一键领取作战任务、每日 `600` 活跃度宝箱、已解锁的先锋凭证作战奖励，完成后自动关闭游戏进程。
+- **Web 控制台**：内置 `scrcpy-server` 实时串流与 FPS 显示、暂停／继续开关、网页点击／滑动与 Android 导航键遥控、实时日志及定时排程。
+
+---
+
+## 项目结构
+
+```text
+maa-bh3/
+├── assets/
+│   ├── scrcpy-server           # scrcpy-server v4.0，用于推送至 redroid 进行实时串流
+│   └── resource/
+│       ├── model/ocr/          # ppocr_v4 中文 OCR 模型 (det.onnx, rec.onnx, keys.txt)
+│       └── pipeline/           # MaaFramework JSON 任务流程 (startup, lite, home, material, armada, claim)
+├── src/
+│   ├── config.py               # YAML 配置文件读写
+│   ├── runner.py               # MaaFramework Tasker 与 AdbController 封装
+│   ├── stream.py               # scrcpy-server (H.264) + PyAV -> MJPEG 实时串流
+│   └── web.py                  # FastAPI 控制台、SSE 日志／状态、MJPEG 串流与 APScheduler 排程
+├── static/
+│   └── index.html              # 单页 Web Dashboard（支持繁／简／英切换）
+├── config.yaml.example         # 配置文件模板
+└── pyproject.toml              # 项目依赖配置（uv 管理）
+```
 
 ---
 
@@ -67,7 +92,13 @@ curl -fsSL -o assets/resource/model/ocr/keys.txt https://raw.githubusercontent.c
 cp config.yaml.example config.yaml
 ```
 
-### 4. 运行
+### 4. 启动 Web 控制台
+```bash
+uv run python -m src.web
+```
+在浏览器打开 `http://127.0.0.1:8000` 即可使用。
+
+### 5. CLI 运行（可选）
 ```bash
 # 测试 ADB 连接与截图
 uv run python -m src.test_connection
@@ -81,3 +112,19 @@ uv run python -m src.runner --modules lite home armada claim
 ```
 
 可用模块：`startup`、`lite`、`home`、`material`、`armada`、`claim`、`exit`。
+
+---
+
+## 引用与鸣谢
+
+- [Genymobile/scrcpy](https://github.com/Genymobile/scrcpy)（Apache-2.0）— 采用 `assets/scrcpy-server`（`v4.0`）提供低延迟 H.264 画面串流
+- [MaaXYZ/MaaFramework](https://github.com/MaaXYZ/MaaFramework) 与 [MaaXYZ/MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) — 自动化引擎与 `ppocr_v4` OCR 模型
+- [MaaXYZ/MAABH3](https://github.com/MaaXYZ/MAABH3) — 《崩坏3》自动化流程设计参考
+- [PyAV](https://github.com/PyAV-Org/PyAV) 与 [FastAPI](https://github.com/fastapi/fastapi)
+
+---
+
+## 授权与免责声明
+
+- 本项目采用 [MIT License](LICENSE) 授权。（`assets/scrcpy-server` 采用 Genymobile 的 Apache-2.0 授权。）
+- **免责声明**：本工具仅供个人学习与研究用途，《崩坏3》相关商标与游戏内容版权均归米哈游（miHoYo / HoYoverse）所有。
