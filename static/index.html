@@ -6,327 +6,11 @@
   <title>maa-bh3 Dashboard</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f8cff'/%3E%3Cpath d='M16 6l8 4.5v11L16 26l-8-4.5v-11L16 6z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/static/vendor/pico.min.css" />
-  <style>
-    :root {
-      --pico-font-size: 93.75%;
-      --pico-spacing: 0.75rem;
-      --pico-form-element-spacing-vertical: 0.5rem;
-      --pico-form-element-spacing-horizontal: 0.75rem;
-      --accent: #4f8cff;
-      --green: #2ecc71;
-      --yellow: #f1c40f;
-      --red: #e74c3c;
-    }
-    body { margin: 0; min-height: 100vh; }
-    header.topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.75rem 1.25rem;
-      background: var(--pico-card-background-color);
-      border-bottom: 1px solid var(--pico-muted-border-color);
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 1.15rem; }
-    .pill {
-      font-size: 0.8rem;
-      padding: 0.2rem 0.65rem;
-      border-radius: 999px;
-      background: var(--pico-secondary-background);
-      color: var(--pico-muted-color);
-      white-space: nowrap;
-      font-weight: 600;
-    }
-    .pill.running { background: rgba(79,140,255,0.22); color: var(--accent); }
-    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-    .actions button, .actions a[role="button"] {
-      margin: 0;
-      padding: 0.45rem 0.85rem;
-      font-size: 0.9rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-    main.dashboard {
-      max-width: 1520px;
-      margin: 0 auto;
-      padding: 1rem 1.25rem;
-      display: grid;
-      grid-template-columns: minmax(250px, 0.85fr) minmax(300px, 0.95fr) minmax(380px, 1.2fr);
-      gap: 1rem;
-      align-items: stretch;
-    }
-    .card-logs { grid-column: 1 / -1; }
-    @media (max-width: 1120px) {
-      main.dashboard { grid-template-columns: 1fr; }
-      .card-logs { grid-column: 1; }
-    }
-    article.panel {
-      margin: 0;
-      padding: 1.15rem 1.25rem;
-      display: flex;
-      flex-direction: column;
-    }
-    article.panel > header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      margin: 0 0 0.85rem 0;
-      padding: 0 0 0.65rem 0;
-      background: transparent;
-      border-bottom: 1px solid var(--pico-muted-border-color);
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: var(--pico-muted-color);
-    }
-    .task-list { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
-    .task-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.4rem 0.65rem;
-      background: var(--pico-background-color);
-      border: 1px solid var(--pico-muted-border-color);
-      border-radius: var(--pico-border-radius);
-      font-size: 0.85rem;
-    }
-    .stats-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-      flex: 1;
-    }
-    .stat-currencies {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.5rem;
-    }
-    .stat-tile {
-      background: var(--pico-background-color);
-      border: 1px solid var(--pico-muted-border-color);
-      border-radius: var(--pico-border-radius);
-      padding: 0.6rem 0.75rem;
-      min-width: 0;
-    }
-    .stat-tile-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.35rem;
-      font-size: 0.8rem;
-      color: var(--pico-muted-color);
-      margin-bottom: 0.2rem;
-    }
-    .stat-tile-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-weight: 600;
-    }
-    .stat-tile-val {
-      font-size: 1.05rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--pico-color);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .stat-bar-card {
-      background: var(--pico-background-color);
-      border: 1px solid var(--pico-muted-border-color);
-      border-radius: var(--pico-border-radius);
-      padding: 0.55rem 0.75rem;
-    }
-    .stat-bar-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.35rem;
-    }
-    .stat-bar-title {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--pico-muted-color);
-    }
-    .stat-bar-num {
-      font-size: 0.92rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--pico-color);
-    }
-    .stat-bar-num span {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--pico-muted-color);
-    }
-    .stat-track {
-      height: 6px;
-      background: #1b202b;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .stat-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-    .stat-ago {
-      font-size: 0.72rem;
-      color: var(--pico-muted-color);
-    }
-    .task-item label { display: flex; align-items: center; gap: 0.55rem; cursor: pointer; flex: 1; margin: 0; }
-    .task-item input[type="checkbox"] { margin: 0; }
-    .task-meta { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
-    .last-time { font-size: 0.78rem; color: var(--pico-muted-color); font-variant-numeric: tabular-nums; }
-    .module-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.75rem; }
-    .module-actions button { margin: 0; }
-    .badge {
-      font-size: 0.78rem;
-      padding: 0.15rem 0.55rem;
-      border-radius: 6px;
-      background: var(--pico-secondary-background);
-      color: var(--pico-muted-color);
-      font-weight: 600;
-    }
-    .badge.running { background: rgba(79,140,255,0.2); color: var(--accent); }
-    .badge.done { background: rgba(46,204,113,0.18); color: var(--green); }
-    .badge.failed { background: rgba(231,76,60,0.2); color: var(--red); }
-    .badge.pending { background: rgba(241,196,15,0.15); color: var(--yellow); }
-
-    .video-row { display: flex; gap: 0.65rem; flex: 1; align-items: stretch; }
-    .video-wrap {
-      position: relative;
-      background: #090b0f;
-      border: 1px solid var(--pico-muted-border-color);
-      border-radius: var(--pico-border-radius);
-      overflow: hidden;
-      flex: 1;
-      min-height: 220px;
-      max-height: 320px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-    }
-    .video-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      cursor: crosshair;
-      display: block;
-      -webkit-user-drag: none;
-      user-select: none;
-      touch-action: none;
-    }
-    .video-wrap.paused img { display: none; }
-    .paused-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 17, 23, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.95rem;
-      color: var(--pico-muted-color);
-      font-weight: 600;
-      pointer-events: none;
-    }
-    .video-wrap.paused .paused-overlay { display: flex; }
-    .nav-keys { display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; }
-    .nav-btn {
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .hint { font-size: 0.85rem; color: var(--pico-muted-color); margin-top: 0.5rem; margin-bottom: 0; }
-    .log-box {
-      background: #090b0f;
-      border: 1px solid var(--pico-muted-border-color);
-      border-radius: var(--pico-border-radius);
-      padding: 0.65rem;
-      height: 190px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85rem;
-      line-height: 1.5;
-      white-space: pre-wrap;
-    }
-
-    /* Settings Dialog */
-    dialog#settingsModal > article {
-      max-width: 800px;
-      width: 100%;
-      margin: 0;
-      padding: 1.25rem;
-    }
-    dialog#settingsModal > article > header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 1rem;
-      padding-bottom: 0.6rem;
-    }
-    dialog#settingsModal > article > header h3 { margin: 0; font-size: 1.1rem; }
-    .settings-card {
-      background: var(--pico-background-color);
-      border: 1px solid var(--pico-muted-border-color);
-      border-radius: var(--pico-border-radius);
-      padding: 0.9rem;
-    }
-    .settings-card h4 {
-      margin: 0 0 0.75rem;
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--pico-muted-border-color);
-      font-size: 0.95rem;
-      color: var(--accent);
-    }
-    .sub-group {
-      margin-top: 0.75rem;
-      padding-top: 0.75rem;
-      border-top: 1px dashed var(--pico-muted-border-color);
-    }
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 0.75rem;
-    }
-    .toggle-row input[role="switch"] { margin: 0; }
-    .notify-test-row {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      margin-top: 0.75rem;
-      padding-top: 0.75rem;
-      border-top: 1px dashed var(--pico-muted-border-color);
-    }
-    .notify-test-row button { margin: 0; width: auto; }
-    .notify-test-status {
-      font-size: 0.85rem;
-      color: var(--pico-muted-color);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .lang-select {
-      width: auto;
-      margin: 0;
-      padding: 0.45rem 2rem 0.45rem 0.75rem;
-      font-size: 0.9rem;
-    }
-  </style>
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <script type="module" src="/static/js/app.js"></script>
+  <script defer src="/static/vendor/alpine.min.js"></script>
 </head>
-<body>
+<body x-data="dashboardApp()" x-cloak>
   <header class="topbar">
     <div class="brand">
       <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true" style="flex-shrink:0;">
@@ -334,11 +18,11 @@
         <path d="M16 6l8 4.5v11L16 26l-8-4.5v-11L16 6z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" />
         <circle cx="16" cy="16" r="3.5" fill="#fff" />
       </svg>
-      <span id="titleText">maa-bh3 控制台</span>
-      <span id="runPill" class="pill">待機中</span>
+      <span x-text="tr.title">maa-bh3 Dashboard</span>
+      <span class="pill" :class="{ running }" x-text="running ? (tr.running + (currentModule || '...')) : tr.idle"></span>
     </div>
     <div class="actions">
-      <select id="langSelect" class="lang-select" aria-label="Language" onchange="changeLanguage(this.value)">
+      <select class="lang-select" aria-label="Language" :value="currentLang" @change="changeLanguage($event.target.value)">
         <option value="en">English</option>
         <option value="zh-TW">繁體中文</option>
         <option value="zh-CN">简体中文</option>
@@ -347,838 +31,177 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
         <span>GitHub</span>
       </a>
-      <button id="settingsBtn" class="secondary outline" onclick="openSettings()" title="Settings">
+      <button class="secondary outline" @click="openSettings()" :title="tr.settingsBtn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span id="settingsBtnText">設定</span>
+        <span x-text="tr.settingsBtn"></span>
       </button>
     </div>
   </header>
 
   <main class="dashboard">
-    <!-- 1. Game Stats -->
+    <!-- 1. Account Stats -->
     <article class="panel">
       <header>
-        <span id="hdrStats">遊戲數據</span>
-        <button id="syncStatsBtn" class="secondary outline" style="padding: 0.25rem 0.65rem; font-size: 0.82rem; margin: 0;" onclick="syncStats()">同步</button>
+        <span x-text="tr.hdrStats"></span>
+        <button class="secondary outline header-btn" :disabled="running || syncing" @click="syncStats()" x-text="syncing ? tr.syncing : tr.syncBtn"></button>
       </header>
-      <div class="stats-grid" id="statsGrid"></div>
+      <div class="stats-grid">
+        <div class="stat-currencies">
+          <div class="stat-tile" :title="statTile('crystals').label">
+            <div class="stat-tile-head">
+              <span class="stat-tile-label" style="color:#60a5fa;" x-text="'◆ ' + statTile('crystals').label"></span>
+              <span class="stat-ago" x-text="statTile('crystals').ago"></span>
+            </div>
+            <div class="stat-tile-val" x-text="statTile('crystals').value"></div>
+          </div>
+          <div class="stat-tile" :title="statTile('coins').label">
+            <div class="stat-tile-head">
+              <span class="stat-tile-label" style="color:#fbbf24;" x-text="'● ' + statTile('coins').label"></span>
+              <span class="stat-ago" x-text="statTile('coins').ago"></span>
+            </div>
+            <div class="stat-tile-val" x-text="statTile('coins').value"></div>
+          </div>
+        </div>
+
+        <template x-for="bar in statBars" :key="bar.key">
+          <div class="stat-bar-card">
+            <div class="stat-bar-top">
+              <span class="stat-bar-title">
+                <span x-text="bar.title"></span>
+                <span class="stat-ago" x-text="'· ' + bar.ago"></span>
+              </span>
+              <span class="stat-bar-num">
+                <span x-text="bar.valText" style="font-size:inherit;font-weight:inherit;color:inherit;"></span><span x-text="bar.maxText"></span>
+              </span>
+            </div>
+            <div class="stat-track">
+              <div class="stat-fill" :style="`width:${bar.barWidth}%; background:${bar.color}; opacity:${bar.opacity};`"></div>
+            </div>
+          </div>
+        </template>
+      </div>
     </article>
 
     <!-- 2. Modules -->
     <article class="panel">
       <header>
-        <span id="hdrModules">任務模組</span>
+        <span x-text="tr.hdrModules"></span>
       </header>
-      <div class="task-list" id="moduleList"></div>
+      <div class="task-list">
+        <template x-for="mod in moduleList" :key="mod.key">
+          <div class="task-item">
+            <label>
+              <input type="checkbox" x-model="selectedModules[mod.key]" />
+              <span x-text="mod.label"></span>
+            </label>
+            <span class="task-meta">
+              <template x-if="mod.tsAgo">
+                <span class="last-time" :title="mod.tsRaw" x-text="mod.tsAgo"></span>
+              </template>
+              <span class="badge" :class="mod.status" x-text="mod.statusLabel"></span>
+            </span>
+          </div>
+        </template>
+      </div>
       <div class="module-actions">
-        <button id="startBtn" onclick="startRun()">開始任務</button>
-        <button id="stopBtn" class="contrast" onclick="stopRun()" disabled>停止</button>
+        <button :disabled="running" @click="startRun()" x-text="tr.start"></button>
+        <button class="contrast" :disabled="!running" @click="stopRun()" x-text="tr.stop"></button>
       </div>
     </article>
 
-    <!-- 2. Live Screen -->
+    <!-- 3. Live Screen -->
     <article class="panel">
       <header>
-        <span id="hdrScreen">即時畫面</span>
+        <span x-text="tr.hdrScreen"></span>
         <div class="actions">
-          <span id="fpsBadge" class="pill">-- FPS</span>
-          <span id="streamState" class="pill">串流中</span>
-          <button id="streamBtn" class="secondary outline" onclick="toggleStream()">暫停串流</button>
+          <span class="pill" x-text="`${streamFps.toFixed(1)} FPS`"></span>
+          <span class="pill" x-text="streamPaused ? tr.paused : tr.streaming"></span>
+          <button class="secondary outline" @click="toggleStream()" x-text="streamPaused ? tr.resumeStream : tr.pauseStream"></button>
         </div>
       </header>
       <div class="video-row">
-        <div class="video-wrap" id="videoWrap">
-          <img id="videoStream" alt="redroid screen" draggable="false" />
-          <div class="paused-overlay" id="pausedOverlay">串流已暫停</div>
+        <div class="video-wrap" :class="{ paused: streamPaused }">
+          <img x-ref="videoStream" :src="videoSrc || null" alt="redroid screen" draggable="false" />
+          <div class="paused-overlay" x-text="tr.pausedOverlay"></div>
         </div>
         <div class="nav-keys">
-          <button class="nav-btn secondary outline" id="btnBack" onclick="sendKey(4)" title="返回">
+          <button class="nav-btn secondary outline" @click="sendKey(4)" :title="tr.btnBack">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
-          <button class="nav-btn secondary outline" id="btnHome" onclick="sendKey(3)" title="主畫面">
+          <button class="nav-btn secondary outline" @click="sendKey(3)" :title="tr.btnHome">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg>
           </button>
-          <button class="nav-btn secondary outline" id="btnMenu" onclick="sendKey(187)" title="多工選單">
+          <button class="nav-btn secondary outline" @click="sendKey(187)" :title="tr.btnMenu">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
           </button>
         </div>
       </div>
-      <p class="hint" id="screenHint">待機時可直接喺畫面點擊或拖曳，遙控 redroid 點擊／滑動。</p>
+      <p class="hint" x-text="tr.screenHint"></p>
     </article>
 
-    <!-- 3. Logs -->
+    <!-- 4. Logs -->
     <article class="panel card-logs">
       <header>
-        <span id="hdrLogs">執行日誌</span>
-        <button id="clearLogBtn" class="secondary outline" style="padding: 0.25rem 0.65rem; font-size: 0.82rem; margin: 0;" onclick="clearLogs()">清除</button>
+        <span x-text="tr.hdrLogs"></span>
+        <button class="secondary outline header-btn" @click="clearLogs()" x-text="tr.clear"></button>
       </header>
-      <div class="log-box" id="logBox"></div>
+      <div class="log-box" x-ref="logBox" x-text="logs.join('\n')"></div>
     </article>
   </main>
 
   <!-- Settings Dialog -->
-  <dialog id="settingsModal" onclick="if(event.target===this) closeSettings()">
+  <dialog id="settingsModal" x-ref="settingsModal" @click="if ($event.target === $el) closeSettings()">
     <article>
       <header>
-        <h3 id="hdrConfig">設定</h3>
-        <button aria-label="Close" rel="prev" onclick="closeSettings()"></button>
+        <h3 x-text="tr.hdrConfig"></h3>
+        <button aria-label="Close" rel="prev" @click="closeSettings()"></button>
       </header>
       <div class="grid">
         <div class="settings-card">
-          <h4 id="secGeneral">一般與排程</h4>
-          <label id="lblAddress" for="cfgAddress">位址 (IP:Port)</label>
-          <input id="cfgAddress" type="text" placeholder="192.168.1.100:5555" />
+          <h4 x-text="tr.secGeneral"></h4>
+          <label for="cfgAddress" x-text="tr.lblAddress"></label>
+          <input id="cfgAddress" type="text" x-model="form.address" placeholder="192.168.1.100:5555" />
           <div class="sub-group">
             <div class="toggle-row">
-              <span id="lblSchedEnabled">啟用每日定時執行</span>
-              <input id="cfgSchedEnabled" type="checkbox" role="switch" />
+              <span x-text="tr.lblSchedEnabled"></span>
+              <input type="checkbox" role="switch" x-model="form.schedEnabled" />
             </div>
-            <label id="lblCron" for="cfgSchedTime">每日執行時間</label>
-            <input id="cfgSchedTime" type="time" value="06:00" style="margin-bottom: 0;" />
+            <label for="cfgSchedTime" x-text="tr.lblCron"></label>
+            <input id="cfgSchedTime" type="time" x-model="form.schedTime" style="margin-bottom: 0;" />
           </div>
         </div>
 
         <div class="settings-card">
-          <h4 id="secNotify">推送通知</h4>
-          <label id="lblNotifyProvider" for="cfgNotifyProvider">推送方式</label>
-          <select id="cfgNotifyProvider" onchange="onNotifyProviderChange()">
-            <option value="none" id="optNotifyNone">關閉</option>
+          <h4 x-text="tr.secNotify"></h4>
+          <label for="cfgNotifyProvider" x-text="tr.lblNotifyProvider"></label>
+          <select id="cfgNotifyProvider" x-model="form.notifyProvider" @change="notifyTestStatus = ''">
+            <option value="none" x-text="tr.optNotifyNone"></option>
             <option value="telegram">Telegram</option>
             <option value="bark">Bark</option>
           </select>
-          <div id="tgFields" class="sub-group" style="display: none;">
-            <label id="lblTgToken" for="cfgTgToken">Telegram Bot Token</label>
-            <input id="cfgTgToken" type="password" autocomplete="off" placeholder="123456:ABC-DEF..." />
-            <label id="lblTgChatId" for="cfgTgChatId">Telegram Chat ID</label>
-            <input id="cfgTgChatId" type="password" autocomplete="off" placeholder="123456789" style="margin-bottom: 0;" />
+          <div class="sub-group" x-show="form.notifyProvider === 'telegram'">
+            <label for="cfgTgToken" x-text="tr.lblTgToken"></label>
+            <input id="cfgTgToken" type="password" autocomplete="off" x-model="form.tgToken" placeholder="123456:ABC-DEF..." />
+            <label for="cfgTgChatId" x-text="tr.lblTgChatId"></label>
+            <input id="cfgTgChatId" type="password" autocomplete="off" x-model="form.tgChatId" placeholder="123456789" style="margin-bottom: 0;" />
           </div>
-          <div id="barkFields" class="sub-group" style="display: none;">
-            <label id="lblBarkUrl" for="cfgBarkUrl">Bark Server URL</label>
-            <input id="cfgBarkUrl" type="text" placeholder="https://api.day.app" />
-            <label id="lblBarkKey" for="cfgBarkKey">Bark Device Key</label>
-            <input id="cfgBarkKey" type="password" autocomplete="off" placeholder="your-device-key" style="margin-bottom: 0;" />
+          <div class="sub-group" x-show="form.notifyProvider === 'bark'">
+            <label for="cfgBarkUrl" x-text="tr.lblBarkUrl"></label>
+            <input id="cfgBarkUrl" type="text" x-model="form.barkUrl" placeholder="https://api.day.app" />
+            <label for="cfgBarkKey" x-text="tr.lblBarkKey"></label>
+            <input id="cfgBarkKey" type="password" autocomplete="off" x-model="form.barkKey" placeholder="your-device-key" style="margin-bottom: 0;" />
           </div>
-          <div id="notifyTestRow" class="notify-test-row" style="display: none;">
-            <button id="testNotifyBtn" type="button" class="secondary outline" onclick="testNotify()">測試推送</button>
-            <span id="notifyTestStatus" class="notify-test-status"></span>
+          <div class="notify-test-row" x-show="form.notifyProvider !== 'none'">
+            <button type="button" class="secondary outline" @click="testNotify()" x-text="tr.testNotify"></button>
+            <span class="notify-test-status" x-text="notifyTestStatus"></span>
           </div>
         </div>
       </div>
       <footer>
-        <button id="cancelCfgBtn" class="secondary" onclick="closeSettings()">關閉</button>
-        <button id="saveCfgBtn" onclick="saveConfig()">儲存設定</button>
+        <button class="secondary" @click="closeSettings()" x-text="tr.cancelCfg"></button>
+        <button @click="saveConfig()" x-text="tr.saveCfg"></button>
       </footer>
     </article>
   </dialog>
-
-  <script>
-    const I18N = {
-      "zh-TW": {
-        title: "maa-bh3 控制台",
-        idle: "待機中",
-        running: "執行中: ",
-        settingsBtn: "設定",
-        pauseStream: "暫停串流",
-        resumeStream: "繼續串流",
-        streaming: "串流中",
-        paused: "已暫停",
-        pausedOverlay: "串流已暫停",
-        start: "開始任務",
-        stop: "停止",
-        hdrModules: "任務模組",
-        hdrStats: "遊戲數據",
-        syncBtn: "同步",
-        syncing: "同步中...",
-        statEmpty: "尚未讀取",
-        timeJustNow: "剛剛",
-        timeMinAgo: "分鐘前",
-        timeHourAgo: "小時前",
-        timeDayAgo: "天前",
-        statLabels: {
-          stamina: "體力",
-          daily_activity: "每日歷練",
-          crystals: "水晶",
-          coins: "金幣",
-          bp_level: "憑證等級",
-          weekly_bp: "本週憑證"
-        },
-        hdrConfig: "設定",
-        secGeneral: "一般與排程",
-        secNotify: "推送通知",
-        lblLanguage: "語言",
-        lblAddress: "位址 (IP:Port)",
-        lblSchedEnabled: "啟用每日定時執行",
-        lblCron: "每日執行時間",
-        lblNotifyProvider: "推送方式",
-        optNotifyNone: "關閉",
-        lblTgToken: "Telegram Bot Token",
-        lblTgChatId: "Telegram Chat ID",
-        lblBarkUrl: "Bark 伺服器位址",
-        lblBarkKey: "Bark Device Key",
-        testNotify: "測試推送",
-        notifySent: "[Web] 測試推送結果: ",
-        saveCfg: "儲存設定",
-        cancelCfg: "關閉",
-        hdrScreen: "即時畫面",
-        hdrLogs: "執行日誌",
-        clear: "清除",
-        btnBack: "返回",
-        btnHome: "主畫面",
-        btnMenu: "多工選單",
-        screenHint: "待機時可直接喺畫面點擊或拖曳，遙控 redroid 點擊／滑動。",
-        cfgSaved: "[Web] 設定已儲存。",
-        langSaved: "[Web] 語言已切換並儲存於伺服器。",
-        statusMap: { idle: "待機", pending: "等待中", running: "執行中", done: "完成", failed: "失敗", skipped: "略過" },
-        modules: {
-          startup: "啟動與彈窗處理（每日）",
-          lite: "一鍵減負（每日／每週）",
-          home: "家園：金幣、打工、遠征（每日）",
-          material: "材料活動減負（每日）",
-          armada: "艦團委託 8/8 ＋ 獎池（每日）",
-          claim: "領取任務、寶箱、作戰獎勵與郵件（每日）",
-          sync: "同步遊戲數據（每日）",
-          exit: "退出遊戲（每日）"
-        }
-      },
-      "zh-CN": {
-        title: "maa-bh3 控制台",
-        idle: "待机中",
-        running: "运行中: ",
-        settingsBtn: "设置",
-        pauseStream: "暂停串流",
-        resumeStream: "继续串流",
-        streaming: "串流中",
-        paused: "已暂停",
-        pausedOverlay: "串流已暂停",
-        start: "开始任务",
-        stop: "停止",
-        hdrModules: "任务模块",
-        hdrStats: "游戏数据",
-        syncBtn: "同步",
-        syncing: "同步中...",
-        statEmpty: "尚未读取",
-        timeJustNow: "刚刚",
-        timeMinAgo: "分钟前",
-        timeHourAgo: "小时前",
-        timeDayAgo: "天前",
-        statLabels: {
-          stamina: "体力",
-          daily_activity: "每日历练",
-          crystals: "水晶",
-          coins: "金币",
-          bp_level: "凭证等级",
-          weekly_bp: "本周凭证"
-        },
-        hdrConfig: "设置",
-        secGeneral: "常规与排程",
-        secNotify: "推送通知",
-        lblLanguage: "语言",
-        lblAddress: "地址 (IP:Port)",
-        lblSchedEnabled: "启用每日定时执行",
-        lblCron: "每日执行时间",
-        lblNotifyProvider: "推送方式",
-        optNotifyNone: "关闭",
-        lblTgToken: "Telegram Bot Token",
-        lblTgChatId: "Telegram Chat ID",
-        lblBarkUrl: "Bark 服务器地址",
-        lblBarkKey: "Bark Device Key",
-        testNotify: "测试推送",
-        notifySent: "[Web] 测试推送结果: ",
-        saveCfg: "保存设置",
-        cancelCfg: "关闭",
-        hdrScreen: "实时画面",
-        hdrLogs: "运行日志",
-        clear: "清除",
-        btnBack: "返回",
-        btnHome: "主画面",
-        btnMenu: "多任务菜单",
-        screenHint: "待机时可直接在画面点击或拖拽，遥控 redroid 点击／滑动。",
-        cfgSaved: "[Web] 设置已保存。",
-        langSaved: "[Web] 语言已切换并保存于服务器。",
-        statusMap: { idle: "待机", pending: "等待中", running: "运行中", done: "完成", failed: "失败", skipped: "跳过" },
-        modules: {
-          startup: "启动与弹窗处理（每日）",
-          lite: "一键减负（每日／每周）",
-          home: "家园：金币、打工、远征（每日）",
-          material: "材料活动减负（每日）",
-          armada: "舰团委托 8/8 ＋ 奖池（每日）",
-          claim: "领取任务、宝箱、作战奖励与邮件（每日）",
-          sync: "同步游戏数据（每日）",
-          exit: "退出游戏（每日）"
-        }
-      },
-      "en": {
-        title: "maa-bh3 Dashboard",
-        idle: "Idle",
-        running: "Running: ",
-        settingsBtn: "Settings",
-        pauseStream: "Pause Stream",
-        resumeStream: "Resume Stream",
-        streaming: "Streaming",
-        paused: "Paused",
-        pausedOverlay: "Stream Paused",
-        start: "Start Tasks",
-        stop: "Stop",
-        hdrModules: "Modules",
-        hdrStats: "Account Stats",
-        syncBtn: "Sync",
-        syncing: "Syncing...",
-        statEmpty: "No data",
-        timeJustNow: "just now",
-        timeMinAgo: "m ago",
-        timeHourAgo: "h ago",
-        timeDayAgo: "d ago",
-        statLabels: {
-          stamina: "Stamina",
-          daily_activity: "Daily Activity",
-          crystals: "Crystals",
-          coins: "Coins",
-          bp_level: "BP Level",
-          weekly_bp: "Weekly BP"
-        },
-        hdrConfig: "Settings",
-        secGeneral: "General & Schedule",
-        secNotify: "Push Notifications",
-        lblLanguage: "Language",
-        lblAddress: "Address (IP:Port)",
-        lblSchedEnabled: "Enable Daily Schedule",
-        lblCron: "Daily Run Time",
-        lblNotifyProvider: "Notification Method",
-        optNotifyNone: "Off",
-        lblTgToken: "Telegram Bot Token",
-        lblTgChatId: "Telegram Chat ID",
-        lblBarkUrl: "Bark Server URL",
-        lblBarkKey: "Bark Device Key",
-        testNotify: "Test Push",
-        notifySent: "[Web] Test push result: ",
-        saveCfg: "Save Config",
-        cancelCfg: "Close",
-        hdrScreen: "Live Screen",
-        hdrLogs: "Logs",
-        clear: "Clear",
-        btnBack: "Back",
-        btnHome: "Home",
-        btnMenu: "Recents / Menu",
-        screenHint: "Click or drag on the screen when idle to tap/swipe on redroid.",
-        cfgSaved: "[Web] Config saved.",
-        langSaved: "[Web] Language saved on server.",
-        statusMap: { idle: "idle", pending: "pending", running: "running", done: "done", failed: "failed", skipped: "skipped" },
-        modules: {
-          startup: "Startup & Popups (Daily)",
-          lite: "One-Click LITE (Daily / Weekly)",
-          home: "Home: Coins, Errands & Expedition (Daily)",
-          material: "Material Events LITE (Daily)",
-          armada: "Armada 8/8 & Pool (Daily)",
-          claim: "Claim Tasks, Chests, BP & Mail (Daily)",
-          sync: "Sync Account Stats (Daily)",
-          exit: "Exit Game (Daily)"
-        }
-      }
-    };
-
-    let currentLang = "zh-TW";
-    let appConfig = null;
-    let streamPaused = false;
-    let streamFps = 0.0;
-    let resolution = { width: 1280, height: 720 };
-    let statuses = {};
-    let lastCompleted = {};
-    let gameStats = {};
-    let lastRunState = { running: false, current_module: null };
-
-    function escapeHtml(val) {
-      return String(val ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function getAuthToken() {
-      return localStorage.getItem("maa_bh3_token") || "";
-    }
-
-    function authQuery(prefix = "&") {
-      const tok = getAuthToken();
-      return tok ? `${prefix}token=${encodeURIComponent(tok)}` : "";
-    }
-
-    async function apiFetch(url, options = {}) {
-      const headers = new Headers(options.headers || {});
-      const tok = getAuthToken();
-      if (tok) headers.set("Authorization", `Bearer ${tok}`);
-      let res = await fetch(url, { ...options, headers });
-      if (res.status === 401) {
-        const entered = window.prompt("API Token required:");
-        if (entered !== null && entered.trim()) {
-          localStorage.setItem("maa_bh3_token", entered.trim());
-          headers.set("Authorization", `Bearer ${entered.trim()}`);
-          res = await fetch(url, { ...options, headers });
-        }
-      }
-      if (!res.ok) {
-        let detail = `HTTP ${res.status}`;
-        try {
-          const err = await res.json();
-          if (err && err.detail) detail = `${detail}: ${err.detail}`;
-        } catch {}
-        appendLog(`[Web Error] ${url} -> ${detail}`);
-      }
-      return res;
-    }
-
-    function t() {
-      return I18N[currentLang] || I18N["zh-TW"];
-    }
-
-    function openSettings() {
-      document.getElementById("settingsModal").showModal();
-    }
-
-    function closeSettings() {
-      document.getElementById("settingsModal").close();
-    }
-
-    function applyTranslations() {
-      const tr = t();
-      document.title = tr.title;
-      document.getElementById("titleText").textContent = tr.title;
-      document.getElementById("settingsBtnText").textContent = tr.settingsBtn;
-      document.getElementById("startBtn").textContent = tr.start;
-      document.getElementById("stopBtn").textContent = tr.stop;
-      document.getElementById("hdrModules").textContent = tr.hdrModules;
-      document.getElementById("hdrStats").textContent = tr.hdrStats;
-      document.getElementById("syncStatsBtn").textContent = tr.syncBtn;
-      document.getElementById("hdrConfig").textContent = tr.hdrConfig;
-      document.getElementById("secGeneral").textContent = tr.secGeneral;
-      document.getElementById("secNotify").textContent = tr.secNotify;
-      document.getElementById("lblAddress").textContent = tr.lblAddress;
-      document.getElementById("lblSchedEnabled").textContent = tr.lblSchedEnabled;
-      document.getElementById("lblCron").textContent = tr.lblCron;
-      document.getElementById("lblNotifyProvider").textContent = tr.lblNotifyProvider;
-      document.getElementById("optNotifyNone").textContent = tr.optNotifyNone;
-      document.getElementById("lblTgToken").textContent = tr.lblTgToken;
-      document.getElementById("lblTgChatId").textContent = tr.lblTgChatId;
-      document.getElementById("lblBarkUrl").textContent = tr.lblBarkUrl;
-      document.getElementById("lblBarkKey").textContent = tr.lblBarkKey;
-      document.getElementById("testNotifyBtn").textContent = tr.testNotify;
-      document.getElementById("saveCfgBtn").textContent = tr.saveCfg;
-      document.getElementById("cancelCfgBtn").textContent = tr.cancelCfg;
-      document.getElementById("hdrScreen").textContent = tr.hdrScreen;
-      document.getElementById("hdrLogs").textContent = tr.hdrLogs;
-      document.getElementById("clearLogBtn").textContent = tr.clear;
-      document.getElementById("btnBack").title = tr.btnBack;
-      document.getElementById("btnHome").title = tr.btnHome;
-      document.getElementById("btnMenu").title = tr.btnMenu;
-      document.getElementById("screenHint").textContent = tr.screenHint;
-      document.getElementById("pausedOverlay").textContent = tr.pausedOverlay;
-      document.getElementById("langSelect").value = currentLang;
-
-      const pill = document.getElementById("runPill");
-      pill.textContent = lastRunState.running ? (tr.running + (lastRunState.current_module || "...")) : tr.idle;
-      document.getElementById("streamBtn").textContent = streamPaused ? tr.resumeStream : tr.pauseStream;
-      document.getElementById("streamState").textContent = streamPaused ? tr.paused : tr.streaming;
-      renderStats();
-      renderModules();
-    }
-
-    function parseTimestampSec(val) {
-      if (!val) return 0;
-      if (typeof val === "number" || /^\d+$/.test(String(val).trim())) {
-        return Number(val);
-      }
-      const ms = Date.parse(String(val).trim().replace(" ", "T"));
-      return Number.isFinite(ms) ? Math.floor(ms / 1000) : 0;
-    }
-
-    function formatRelTime(tsSec) {
-      const tr = t();
-      if (!tsSec) return tr.statEmpty;
-      const diff = Math.max(0, Math.floor(Date.now() / 1000) - Number(tsSec));
-      if (diff < 60) return tr.timeJustNow;
-      if (diff < 3600) return `${Math.floor(diff / 60)}${tr.timeMinAgo}`;
-      if (diff < 86400) return `${Math.floor(diff / 3600)}${tr.timeHourAgo}`;
-      return `${Math.floor(diff / 86400)}${tr.timeDayAgo}`;
-    }
-
-    function fmtNum(v) {
-      if (v === undefined || v === null || v === "") return "--";
-      const n = Number(v);
-      return Number.isFinite(n) ? n.toLocaleString() : String(v);
-    }
-
-    function renderStats() {
-      const tr = t();
-      const el = document.getElementById("statsGrid");
-      const labels = tr.statLabels || {};
-
-      const cry = gameStats.crystals || {};
-      const coin = gameStats.coins || {};
-      const currenciesHtml = `
-        <div class="stat-currencies">
-          <div class="stat-tile" title="${escapeHtml(labels.crystals || 'Crystals')}">
-            <div class="stat-tile-head">
-              <span class="stat-tile-label" style="color:#60a5fa;">◆ ${escapeHtml(labels.crystals || 'Crystals')}</span>
-              <span class="stat-ago">${escapeHtml(formatRelTime(cry.updated_at))}</span>
-            </div>
-            <div class="stat-tile-val">${escapeHtml(fmtNum(cry.value))}</div>
-          </div>
-          <div class="stat-tile" title="${escapeHtml(labels.coins || 'Coins')}">
-            <div class="stat-tile-head">
-              <span class="stat-tile-label" style="color:#fbbf24;">● ${escapeHtml(labels.coins || 'Coins')}</span>
-              <span class="stat-ago">${escapeHtml(formatRelTime(coin.updated_at))}</span>
-            </div>
-            <div class="stat-tile-val">${escapeHtml(fmtNum(coin.value))}</div>
-          </div>
-        </div>
-      `;
-
-      const bars = [
-        { key: "stamina", color: "#a78bfa", defaultMax: 240 },
-        { key: "daily_activity", color: "#facc15", defaultMax: 600 },
-        { key: "weekly_bp", color: "#34d399", defaultMax: 10000 },
-        { key: "bp_level", color: "#38bdf8", defaultMax: 1000, prefix: "Lv." }
-      ];
-
-      const barsHtml = bars.map(({ key, color, defaultMax, prefix }) => {
-        const s = gameStats[key] || {};
-        const hasVal = s.value !== undefined && s.value !== "";
-        const hasExp = key === "bp_level" && s.exp !== undefined && s.exp !== "";
-        const valNum = hasExp ? Number(s.exp) : (hasVal ? Number(s.value) : 0);
-        const maxNum = Number(s.max || defaultMax || 100);
-        const pct = (hasVal || hasExp) && maxNum > 0
-          ? Math.min(100, Math.round((valNum / maxNum) * 100))
-          : 0;
-        const barWidth = key === "bp_level" && !hasExp ? (hasVal ? 100 : 0) : pct;
-        const valText = hasVal ? (prefix ? `${prefix}${s.value}` : fmtNum(s.value)) : "--";
-        const maxText = hasExp
-          ? ` (${fmtNum(s.exp)} / ${fmtNum(s.max)})`
-          : (s.max ? ` / ${fmtNum(s.max)}` : "");
-        return `
-          <div class="stat-bar-card">
-            <div class="stat-bar-top">
-              <span class="stat-bar-title">${escapeHtml(labels[key] || key)} <span class="stat-ago">· ${escapeHtml(formatRelTime(s.updated_at))}</span></span>
-              <span class="stat-bar-num">${escapeHtml(valText)}<span>${escapeHtml(maxText)}</span></span>
-            </div>
-            <div class="stat-track">
-              <div class="stat-fill" style="width:${barWidth}%; background:${color}; opacity:${hasVal ? 1 : 0.25};"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      el.innerHTML = currenciesHtml + barsHtml;
-    }
-
-    async function changeLanguage(lang) {
-      currentLang = lang;
-      if (appConfig) {
-        appConfig.web = appConfig.web || {};
-        appConfig.web.language = lang;
-      }
-      applyTranslations();
-      const res = await apiFetch("/api/language", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language: lang })
-      });
-      if (res.ok) appendLog(t().langSaved);
-    }
-
-    function renderModules() {
-      const tr = t();
-      const el = document.getElementById("moduleList");
-      const checkedMap = {};
-      el.querySelectorAll("input[type=checkbox]").forEach(cb => { checkedMap[cb.value] = cb.checked; });
-      el.innerHTML = "";
-      Object.entries(tr.modules).forEach(([key, label]) => {
-        const checked = key in checkedMap ? checkedMap[key] : true;
-        const st = statuses[key] || "idle";
-        const stLabel = (tr.statusMap && tr.statusMap[st]) || st;
-        const tsRaw = lastCompleted[key] || "";
-        const tsSec = parseTimestampSec(tsRaw);
-        const tsAgo = tsSec ? formatRelTime(tsSec) : "";
-        const row = document.createElement("div");
-        row.className = "task-item";
-        row.innerHTML = `
-          <label>
-            <input type="checkbox" value="${escapeHtml(key)}" ${checked ? "checked" : ""} />
-            <span>${escapeHtml(label)}</span>
-          </label>
-          <span class="task-meta">
-            ${tsAgo ? `<span class="last-time" title="${escapeHtml(tsRaw)}">${escapeHtml(tsAgo)}</span>` : ""}
-            <span class="badge ${escapeHtml(st)}">${escapeHtml(stLabel)}</span>
-          </span>
-        `;
-        el.appendChild(row);
-      });
-    }
-
-    function applyStatus(data) {
-      lastRunState = { running: Boolean(data.running), current_module: data.current_module || null };
-      statuses = data.statuses || {};
-      if (data.last_completed) lastCompleted = data.last_completed;
-      if (data.stats) gameStats = data.stats;
-      if (typeof data.stream_paused === "boolean") {
-        streamPaused = data.stream_paused;
-        document.getElementById("videoWrap").classList.toggle("paused", streamPaused);
-        const img = document.getElementById("videoStream");
-        if (streamPaused) {
-          img.removeAttribute("src");
-        } else if (!img.getAttribute("src")) {
-          img.src = "/api/video?t=" + Date.now() + authQuery("&");
-        }
-      }
-      if (typeof data.stream_fps === "number") updateFps(data.stream_fps);
-      const pill = document.getElementById("runPill");
-      pill.classList.toggle("running", lastRunState.running);
-      document.getElementById("startBtn").disabled = lastRunState.running;
-      document.getElementById("stopBtn").disabled = !lastRunState.running;
-      document.getElementById("syncStatsBtn").disabled = lastRunState.running;
-      applyTranslations();
-    }
-
-    function updateFps(fps) {
-      streamFps = fps || 0;
-      document.getElementById("fpsBadge").textContent = `${streamFps.toFixed(1)} FPS`;
-    }
-
-    function appendLog(line) {
-      const box = document.getElementById("logBox");
-      box.textContent += (box.textContent ? "\n" : "") + line;
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function clearLogs() {
-      document.getElementById("logBox").textContent = "";
-    }
-
-    async function toggleStream() {
-      const res = await apiFetch("/api/stream/toggle", { method: "POST" });
-      if (res.ok) {
-        const data = await res.json();
-        streamPaused = data.stream_paused;
-        document.getElementById("videoWrap").classList.toggle("paused", streamPaused);
-        const img = document.getElementById("videoStream");
-        if (streamPaused) {
-          img.removeAttribute("src");
-        } else {
-          img.src = "/api/video?t=" + Date.now() + authQuery("&");
-        }
-        applyTranslations();
-      }
-    }
-
-    async function startRun() {
-      const modules = Array.from(document.querySelectorAll("#moduleList input:checked")).map(cb => cb.value);
-      await apiFetch("/api/run", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ modules })
-      });
-    }
-
-    async function stopRun() {
-      await apiFetch("/api/stop", { method: "POST" });
-    }
-
-    async function syncStats() {
-      const btn = document.getElementById("syncStatsBtn");
-      btn.disabled = true;
-      btn.textContent = t().syncing;
-      try {
-        const res = await apiFetch("/api/sync", { method: "POST" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.stats) gameStats = data.stats;
-          renderStats();
-        }
-      } finally {
-        btn.disabled = lastRunState.running;
-        btn.textContent = t().syncBtn;
-      }
-    }
-
-    async function sendKey(key) {
-      await apiFetch("/api/key", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key })
-      });
-    }
-
-    function onNotifyProviderChange() {
-      const provider = document.getElementById("cfgNotifyProvider").value;
-      document.getElementById("tgFields").style.display = provider === "telegram" ? "block" : "none";
-      document.getElementById("barkFields").style.display = provider === "bark" ? "block" : "none";
-      document.getElementById("notifyTestRow").style.display = provider === "none" ? "none" : "flex";
-      document.getElementById("notifyTestStatus").textContent = "";
-    }
-
-    function cronToTime(cron) {
-      const parts = String(cron || "").trim().split(/\s+/);
-      if (parts.length >= 2 && /^\d+$/.test(parts[0]) && /^\d+$/.test(parts[1])) {
-        const m = String(Math.min(59, Math.max(0, Number(parts[0])))).padStart(2, "0");
-        const h = String(Math.min(23, Math.max(0, Number(parts[1])))).padStart(2, "0");
-        return `${h}:${m}`;
-      }
-      return "06:00";
-    }
-
-    function timeToCron(timeStr) {
-      const [hRaw, mRaw] = String(timeStr || "06:00").split(":");
-      const h = Number(hRaw);
-      const m = Number(mRaw);
-      if (Number.isInteger(h) && Number.isInteger(m)) {
-        return `${m} ${h} * * *`;
-      }
-      return "0 6 * * *";
-    }
-
-    function collectConfigFromModal() {
-      if (!appConfig) return;
-      appConfig.device.address = document.getElementById("cfgAddress").value.trim();
-      appConfig.schedule.enabled = document.getElementById("cfgSchedEnabled").checked;
-      appConfig.schedule.cron = timeToCron(document.getElementById("cfgSchedTime").value);
-      appConfig.web = appConfig.web || {};
-      appConfig.web.language = currentLang;
-      const provider = document.getElementById("cfgNotifyProvider").value;
-      appConfig.notifications = appConfig.notifications || {};
-      appConfig.notifications.telegram = {
-        enabled: provider === "telegram",
-        bot_token: document.getElementById("cfgTgToken").value.trim(),
-        chat_id: document.getElementById("cfgTgChatId").value.trim()
-      };
-      appConfig.notifications.bark = {
-        enabled: provider === "bark",
-        server_url: document.getElementById("cfgBarkUrl").value.trim() || "https://api.day.app",
-        device_key: document.getElementById("cfgBarkKey").value.trim()
-      };
-    }
-
-    async function saveConfig() {
-      if (!appConfig) return;
-      collectConfigFromModal();
-      const res = await apiFetch("/api/config", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(appConfig)
-      });
-      if (res.ok) {
-        const saved = await res.json();
-        if (saved && saved.config) appConfig = saved.config;
-        appendLog(t().cfgSaved);
-        closeSettings();
-      }
-    }
-
-    async function testNotify() {
-      if (!appConfig) return;
-      collectConfigFromModal();
-      const statusEl = document.getElementById("notifyTestStatus");
-      statusEl.textContent = "...";
-      const res = await apiFetch("/api/notify/test", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(appConfig)
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const summary = Object.entries(data.results || {}).map(([k, v]) => `${k}: ${v}`).join(", ");
-        statusEl.textContent = summary || "ok";
-        appendLog(t().notifySent + JSON.stringify(data.results));
-      } else {
-        statusEl.textContent = `HTTP ${res.status}`;
-      }
-    }
-
-    const videoEl = document.getElementById("videoStream");
-    let dragStart = null;
-
-    function toDeviceCoords(evt) {
-      const rect = videoEl.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return null;
-      const w = videoEl.naturalWidth || resolution.width || 1280;
-      const h = videoEl.naturalHeight || resolution.height || 720;
-      const scale = Math.min(rect.width / w, rect.height / h);
-      if (scale <= 0) return null;
-      const dispW = w * scale;
-      const dispH = h * scale;
-      const offsetX = (rect.width - dispW) / 2;
-      const offsetY = (rect.height - dispH) / 2;
-      const x = Math.round((evt.clientX - rect.left - offsetX) / scale);
-      const y = Math.round((evt.clientY - rect.top - offsetY) / scale);
-      return {
-        x: Math.max(0, Math.min(w - 1, x)),
-        y: Math.max(0, Math.min(h - 1, y))
-      };
-    }
-
-    videoEl.addEventListener("dragstart", e => e.preventDefault());
-    videoEl.addEventListener("pointerdown", e => {
-      if (lastRunState.running || streamPaused) return;
-      e.preventDefault();
-      if (videoEl.setPointerCapture) {
-        try { videoEl.setPointerCapture(e.pointerId); } catch {}
-      }
-      dragStart = toDeviceCoords(e);
-    });
-    videoEl.addEventListener("pointercancel", () => { dragStart = null; });
-    videoEl.addEventListener("pointerup", async e => {
-      if (!dragStart || lastRunState.running || streamPaused) return;
-      const end = toDeviceCoords(e);
-      if (!end) { dragStart = null; return; }
-      const start = dragStart;
-      dragStart = null;
-      const dist = Math.hypot(end.x - start.x, end.y - start.y);
-      if (dist < 12) {
-        await apiFetch("/api/tap", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(end)
-        });
-      } else {
-        await apiFetch("/api/swipe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ x1: start.x, y1: start.y, x2: end.x, y2: end.y, duration: 300 })
-        });
-      }
-    });
-
-    async function init() {
-      const res = await apiFetch("/api/status");
-      if (!res.ok) return;
-      const data = await res.json();
-      appConfig = data.config;
-      if (appConfig.web && appConfig.web.language && I18N[appConfig.web.language]) {
-        currentLang = appConfig.web.language;
-      }
-      if (data.resolution && data.resolution.width) resolution = data.resolution;
-      document.getElementById("cfgAddress").value = appConfig.device.address || "";
-      document.getElementById("cfgSchedEnabled").checked = Boolean(appConfig.schedule.enabled);
-      document.getElementById("cfgSchedTime").value = cronToTime(appConfig.schedule.cron);
-      const tg = (appConfig.notifications && appConfig.notifications.telegram) || {};
-      const bark = (appConfig.notifications && appConfig.notifications.bark) || {};
-      const provider = tg.enabled ? "telegram" : (bark.enabled ? "bark" : "none");
-      document.getElementById("cfgNotifyProvider").value = provider;
-      document.getElementById("cfgTgToken").value = tg.bot_token || "";
-      document.getElementById("cfgTgChatId").value = tg.chat_id || "";
-      document.getElementById("cfgBarkUrl").value = bark.server_url || "https://api.day.app";
-      document.getElementById("cfgBarkKey").value = bark.device_key || "";
-      onNotifyProviderChange();
-      (data.logs || []).forEach(appendLog);
-      applyTranslations();
-      applyStatus(data);
-
-      const sse = new EventSource("/api/stream" + authQuery("?"));
-      sse.addEventListener("status", e => applyStatus(JSON.parse(e.data)));
-      sse.addEventListener("fps", e => updateFps(JSON.parse(e.data).stream_fps));
-      sse.addEventListener("log", e => appendLog(JSON.parse(e.data).line));
-    }
-
-    init();
-  </script>
 </body>
 </html>

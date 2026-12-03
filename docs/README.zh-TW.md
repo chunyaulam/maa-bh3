@@ -63,8 +63,10 @@ maa-bh3/
 │   ├── runner/                 # 自動化任務套件（編排器、設備工作階段、狀態持久化、數據 OCR、CLI）
 │   └── web/                    # FastAPI 控制台套件（伺服器、Runtime/SSE、排程器、API 路由、Schema）
 ├── static/
-│   ├── vendor/pico.min.css     # 本地離線 Pico CSS v2
-│   └── index.html              # 單頁 Web Dashboard（支援英／繁／簡切換）
+│   ├── css/app.css             # 自訂儀表板與彈窗樣式
+│   ├── js/                     # ES Modules (app.js, i18n.js, api.js, video.js)
+│   ├── vendor/                 # 本地離線 Pico CSS v2 與 Alpine.js v3
+│   └── index.html              # 宣告式 Alpine.js Web Dashboard（支援英／繁／簡切換）
 ├── tests/                      # 離線單元測試（unittest）
 ├── config.yaml.example         # 設定檔範本
 ├── Dockerfile                  # 多架構 Docker 映像檔（Debian Bookworm + uv + adb）

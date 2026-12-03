@@ -63,8 +63,10 @@ maa-bh3/
 │   ├── runner/                 # Automation package (orchestrator, device session, state, stats OCR, CLI)
 │   └── web/                    # FastAPI dashboard package (server, runtime/SSE, scheduler, routes, schemas)
 ├── static/
-│   ├── vendor/pico.min.css     # Local offline Pico CSS v2
-│   └── index.html              # Single-page Web Dashboard UI (en / zh-TW / zh-CN)
+│   ├── css/app.css             # Custom dashboard & dialog styles
+│   ├── js/                     # ES Modules (app.js, i18n.js, api.js, video.js)
+│   ├── vendor/                 # Local offline Pico CSS v2 & Alpine.js v3
+│   └── index.html              # Declarative Alpine.js Web Dashboard UI (en / zh-TW / zh-CN)
 ├── tests/                      # Offline unit tests (unittest)
 ├── config.yaml.example         # Sample configuration file
 ├── Dockerfile                  # Multi-arch Docker image (Debian Bookworm + uv + adb)
