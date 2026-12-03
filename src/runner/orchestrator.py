@@ -1,11 +1,13 @@
+from contextlib import contextmanager
 import threading
 import time
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from src.config import load_config
 from src.notify import format_run_message, send_notifications
 from src.runner.device import DeviceSession
+from src.runner.modules import execute_module, run_sync_sequence
 from src.runner.state import (
     LAST_RUN_PATH,
     LATEST_SCREENSHOT_PATH,
@@ -103,78 +105,32 @@ class BH3Runner:
         self.device.stop_tasker()
         self.log("Stop requested.")
 
+    def is_stop_requested(self) -> bool:
+        return self._stop_event.is_set()
+
     def _stop_game_app(self) -> bool:
         pkg = self.cfg["device"]["package_name"]
         self.log(f"Stopping app {pkg}...")
         return self.device.stop_app(pkg)
 
     def run_module(self, module: str) -> bool:
-        self.connect()
-        handlers: dict[str, Callable[[], bool]] = {
-            "startup": lambda: self.run_entry("Start_BH3"),
-            "lite": self._run_lite,
-            "home": self._run_home,
-            "material": lambda: self.run_entry("Material_Start"),
-            "armada": lambda: self.run_entry("Armada_Start"),
-            "claim": self._run_claim,
-            "sync": lambda: self.sync_stats(manage_app=False),
-            "exit": self._stop_game_app,
-        }
-        handler = handlers.get(module)
-        if handler is None:
-            raise ValueError(f"Unknown module: {module}")
-        return handler()
+        return execute_module(self, module)
 
-    def _run_lite(self) -> bool:
-        weekly = self.cfg["tasks"]["weekly"]
-        daily = self.cfg["tasks"]["daily"]
-        ok = self.run_entry("Lite_Open")
-        if not ok:
-            return False
-        if daily.get("sim_battle", True):
-            ok = self.run_entry("Lite_SimBattle") and ok
-        if weekly.get("weekly_quiz", True):
-            ok = self.run_entry("Lite_WeeklyQuiz") and ok
-        if weekly.get("universal_mirage", True):
-            ok = self.run_entry("Lite_Mirage") and ok
-        self.run_entry("Lite_Close")
-        return ok
-
-    def _run_home(self) -> bool:
-        daily = self.cfg["tasks"]["daily"]
-        ok = self.run_entry("Home_Open")
-        if not ok:
-            return False
-        if daily.get("home_coins", True):
-            self.run_entry("Home_Coins")
-        if daily.get("home_errands", True):
-            self.run_entry("Home_Errands")
-        if daily.get("home_expedition", True):
-            ok = self.run_entry("Home_Expedition") and ok
-        self.run_entry("Home_Return_Bridge")
-        return ok
-
-    def _run_claim(self) -> bool:
-        daily = self.cfg.get("tasks", {}).get("daily", {})
-        ok = True
-        if daily.get("claim_rewards", True):
-            ok = self.run_entry("Claim_Open_Tasks")
-            if ok and not self._stop_event.is_set():
-                ok = self.run_entry("Claim_Tasks_Flow")
-            if not ok and not self._stop_event.is_set():
-                self.log("Recovering to bridge via Common_Ensure_Bridge...")
-                self.run_entry("Common_Ensure_Bridge")
-        if daily.get("claim_mail", True) and not self._stop_event.is_set():
-            ok = self.run_entry("Claim_Mail_Start") and ok
-        return ok
-
-    def _sync_stats_sequence(self) -> bool:
-        self.connect()
-        ok = self.run_entry("Common_Ensure_Bridge")
-        if ok:
-            ok = self.run_entry("Sync_Open_Tasks")
-            self.run_entry("Common_Ensure_Bridge")
-        return ok
+    @contextmanager
+    def _run_session(self) -> Iterator[None]:
+        if not self._run_lock.acquire(blocking=False):
+            raise RuntimeError("Runner is already running")
+        self._stop_event.clear()
+        self.cfg = load_config()
+        self.state.running = True
+        self.state.last_error = None
+        try:
+            yield
+        finally:
+            self.state.current_module = None
+            self.state.running = False
+            self._emit_status()
+            self._run_lock.release()
 
     def sync_stats(self, manage_app: bool = False) -> bool:
         """Sync account stats from Bridge and Tasks screens.
@@ -183,83 +139,62 @@ class BH3Runner:
         launches BH3 first, and force-stops it afterward.
         """
         if not manage_app:
-            return self._sync_stats_sequence()
+            return run_sync_sequence(self)
 
-        if not self._run_lock.acquire(blocking=False):
-            raise RuntimeError("Runner is already running")
-        self._stop_event.clear()
-        self.cfg = load_config()
-        self.state.running = True
-        self.state.current_module = "sync"
-        self.state.last_error = None
-        self._emit_status()
-        ok = False
-        try:
-            self.connect()
-            if not self.run_entry("Start_BH3"):
-                self.state.last_error = "Start_BH3 failed"
-                return False
-            ok = self._sync_stats_sequence()
-            if ok:
-                self.state.last_completed["sync"] = time.strftime("%Y-%m-%d %H:%M:%S")
-                save_json_dict(LAST_RUN_PATH, self.state.last_completed)
-            else:
-                self.state.last_error = "sync failed"
-            return ok
-        except Exception as exc:
-            self.state.last_error = str(exc)
-            raise
-        finally:
+        with self._run_session():
+            self.state.current_module = "sync"
+            self._emit_status()
+            ok = False
             try:
+                self.connect()
+                if not self.run_entry("Start_BH3"):
+                    self.state.last_error = "Start_BH3 failed"
+                    return False
+                ok = run_sync_sequence(self)
+                if ok:
+                    self.state.last_completed["sync"] = time.strftime("%Y-%m-%d %H:%M:%S")
+                    save_json_dict(LAST_RUN_PATH, self.state.last_completed)
+                else:
+                    self.state.last_error = "sync failed"
+                return ok
+            except Exception as exc:
+                self.state.last_error = str(exc)
+                raise
+            finally:
                 if self.device.tasker is not None:
                     self._stop_game_app()
-            finally:
-                self.state.current_module = None
-                self.state.running = False
-                self._emit_status()
-                self._run_lock.release()
 
     def run_all(self, modules: list[str] | None = None) -> dict[str, str]:
-        if not self._run_lock.acquire(blocking=False):
-            raise RuntimeError("Runner is already running")
-        self._stop_event.clear()
-        self.cfg = load_config()
         targets = modules or list(MODULE_ORDER)
-        self.state.running = True
-        self.state.last_error = None
-        self.state.statuses = {m: "pending" for m in targets}
-        self._emit_status()
-
         run_error: str | None = None
-        try:
-            self.connect()
-            for mod in targets:
-                if self._stop_event.is_set():
-                    self.state.statuses[mod] = "skipped"
-                    continue
-                self.state.current_module = mod
-                self.state.statuses[mod] = "running"
-                self._emit_status()
-                ok = self.run_module(mod)
-                self.state.statuses[mod] = "done" if ok else "failed"
-                if ok:
-                    self.state.last_completed[mod] = time.strftime("%Y-%m-%d %H:%M:%S")
-                    save_json_dict(LAST_RUN_PATH, self.state.last_completed)
-                if not ok and mod not in ("startup", "exit") and not self._stop_event.is_set():
-                    self.log("Recovering to bridge via Common_Ensure_Bridge...")
-                    self.run_entry("Common_Ensure_Bridge")
-                self._emit_status()
-        except Exception as exc:
-            run_error = str(exc)
-            self.state.last_error = run_error
-            self.log(f"Run error: {run_error}")
-        finally:
-            self.state.current_module = None
-            self.state.running = False
+        with self._run_session():
+            self.state.statuses = {m: "pending" for m in targets}
             self._emit_status()
-            self._run_lock.release()
-            if not self._stop_event.is_set():
-                lang = str(self.cfg.get("web", {}).get("language", "zh-TW"))
-                title, body = format_run_message(self.state.statuses, error=run_error, lang=lang)
-                send_notifications(self.cfg, title, body, on_log=self.log)
+            try:
+                self.connect()
+                for mod in targets:
+                    if self._stop_event.is_set():
+                        self.state.statuses[mod] = "skipped"
+                        continue
+                    self.state.current_module = mod
+                    self.state.statuses[mod] = "running"
+                    self._emit_status()
+                    ok = self.run_module(mod)
+                    self.state.statuses[mod] = "done" if ok else "failed"
+                    if ok:
+                        self.state.last_completed[mod] = time.strftime("%Y-%m-%d %H:%M:%S")
+                        save_json_dict(LAST_RUN_PATH, self.state.last_completed)
+                    if not ok and mod not in ("startup", "exit") and not self._stop_event.is_set():
+                        self.log("Recovering to bridge via Common_Ensure_Bridge...")
+                        self.run_entry("Common_Ensure_Bridge")
+                    self._emit_status()
+            except Exception as exc:
+                run_error = str(exc)
+                self.state.last_error = run_error
+                self.log(f"Run error: {run_error}")
+
+        if not self._stop_event.is_set():
+            lang = str(self.cfg.get("web", {}).get("language", "zh-TW"))
+            title, body = format_run_message(self.state.statuses, error=run_error, lang=lang)
+            send_notifications(self.cfg, title, body, on_log=self.log)
         return self.state.statuses

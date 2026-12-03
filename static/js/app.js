@@ -1,13 +1,16 @@
 import {
   apiFetch,
   authQuery,
-  cronToTime,
   fmtNum,
   formatRelTime,
   parseTimestampSec,
-  timeToCron,
 } from "./api.js";
 import { I18N, STAT_BARS } from "./i18n.js";
+import {
+  createSettingsMethods,
+  defaultSettingsForm,
+  formFromConfig,
+} from "./settings.js";
 import { bindVideoRemoteControl } from "./video.js";
 
 function dashboardApp() {
@@ -26,16 +29,7 @@ function dashboardApp() {
     gameStats: {},
     selectedModules: {},
     logs: [],
-    form: {
-      address: "",
-      schedEnabled: true,
-      schedTime: "06:00",
-      notifyProvider: "none",
-      tgToken: "",
-      tgChatId: "",
-      barkUrl: "https://api.day.app",
-      barkKey: "",
-    },
+    form: defaultSettingsForm(),
     notifyTestStatus: "",
 
     get tr() {
@@ -180,62 +174,7 @@ function dashboardApp() {
       await this.postJson("/api/key", { key });
     },
 
-    openSettings() {
-      this.notifyTestStatus = "";
-      this.$refs.settingsModal?.showModal();
-    },
-
-    closeSettings() {
-      this.$refs.settingsModal?.close();
-    },
-
-    collectConfig() {
-      if (!this.appConfig) return;
-      this.appConfig.device.address = this.form.address.trim();
-      this.appConfig.schedule.enabled = Boolean(this.form.schedEnabled);
-      this.appConfig.schedule.cron = timeToCron(this.form.schedTime);
-      this.appConfig.web = this.appConfig.web || {};
-      this.appConfig.web.language = this.currentLang;
-      this.appConfig.notifications = {
-        telegram: {
-          enabled: this.form.notifyProvider === "telegram",
-          bot_token: this.form.tgToken.trim(),
-          chat_id: this.form.tgChatId.trim(),
-        },
-        bark: {
-          enabled: this.form.notifyProvider === "bark",
-          server_url: this.form.barkUrl.trim() || "https://api.day.app",
-          device_key: this.form.barkKey.trim(),
-        },
-      };
-    },
-
-    async saveConfig() {
-      if (!this.appConfig) return;
-      this.collectConfig();
-      const res = await this.postJson("/api/config", this.appConfig);
-      if (res.ok) {
-        const saved = await res.json();
-        if (saved?.config) this.appConfig = saved.config;
-        this.appendLog(this.tr.cfgSaved);
-        this.closeSettings();
-      }
-    },
-
-    async testNotify() {
-      if (!this.appConfig) return;
-      this.collectConfig();
-      this.notifyTestStatus = "...";
-      const res = await this.postJson("/api/notify/test", this.appConfig);
-      if (res.ok) {
-        const data = await res.json();
-        const summary = Object.entries(data.results || {}).map(([k, v]) => `${k}: ${v}`).join(", ");
-        this.notifyTestStatus = summary || "ok";
-        this.appendLog(this.tr.notifySent + JSON.stringify(data.results));
-      } else {
-        this.notifyTestStatus = `HTTP ${res.status}`;
-      }
-    },
+    ...createSettingsMethods(),
 
     async init() {
       Object.keys(I18N["zh-TW"].modules).forEach((k) => {
@@ -258,18 +197,7 @@ function dashboardApp() {
       if (lang && I18N[lang]) this.currentLang = lang;
       if (data.resolution?.width) this.resolution = data.resolution;
 
-      const tg = this.appConfig?.notifications?.telegram || {};
-      const bark = this.appConfig?.notifications?.bark || {};
-      this.form = {
-        address: this.appConfig?.device?.address || "",
-        schedEnabled: Boolean(this.appConfig?.schedule?.enabled),
-        schedTime: cronToTime(this.appConfig?.schedule?.cron),
-        notifyProvider: tg.enabled ? "telegram" : bark.enabled ? "bark" : "none",
-        tgToken: tg.bot_token || "",
-        tgChatId: tg.chat_id || "",
-        barkUrl: bark.server_url || "https://api.day.app",
-        barkKey: bark.device_key || "",
-      };
+      this.form = formFromConfig(this.appConfig);
 
       (data.logs || []).forEach((line) => this.appendLog(line));
       this.applyStatus(data);

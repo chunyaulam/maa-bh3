@@ -1,0 +1,82 @@
+from typing import TYPE_CHECKING, Callable
+
+if TYPE_CHECKING:
+    from src.runner.orchestrator import BH3Runner
+
+
+def run_lite_module(runner: "BH3Runner") -> bool:
+    """Execute One-Click LITE tasks (Sim Battle, Weekly Quiz, Universal Mirage)."""
+    weekly = runner.cfg["tasks"]["weekly"]
+    daily = runner.cfg["tasks"]["daily"]
+    ok = runner.run_entry("Lite_Open")
+    if not ok:
+        return False
+    if daily.get("sim_battle", True):
+        ok = runner.run_entry("Lite_SimBattle") and ok
+    if weekly.get("weekly_quiz", True):
+        ok = runner.run_entry("Lite_WeeklyQuiz") and ok
+    if weekly.get("universal_mirage", True):
+        ok = runner.run_entry("Lite_Mirage") and ok
+    runner.run_entry("Lite_Close")
+    return ok
+
+
+def run_home_module(runner: "BH3Runner") -> bool:
+    """Execute Home tasks (coins, errands, expeditions) and return to Bridge."""
+    daily = runner.cfg["tasks"]["daily"]
+    ok = runner.run_entry("Home_Open")
+    if not ok:
+        return False
+    if daily.get("home_coins", True):
+        runner.run_entry("Home_Coins")
+    if daily.get("home_errands", True):
+        runner.run_entry("Home_Errands")
+    if daily.get("home_expedition", True):
+        ok = runner.run_entry("Home_Expedition") and ok
+    runner.run_entry("Home_Return_Bridge")
+    return ok
+
+
+def run_claim_module(runner: "BH3Runner") -> bool:
+    """Claim daily task rewards, chests, BP rewards, and mail."""
+    daily = runner.cfg.get("tasks", {}).get("daily", {})
+    ok = True
+    if daily.get("claim_rewards", True):
+        ok = runner.run_entry("Claim_Open_Tasks")
+        if ok and not runner.is_stop_requested():
+            ok = runner.run_entry("Claim_Tasks_Flow")
+        if not ok and not runner.is_stop_requested():
+            runner.log("Recovering to bridge via Common_Ensure_Bridge...")
+            runner.run_entry("Common_Ensure_Bridge")
+    if daily.get("claim_mail", True) and not runner.is_stop_requested():
+        ok = runner.run_entry("Claim_Mail_Start") and ok
+    return ok
+
+
+def run_sync_sequence(runner: "BH3Runner") -> bool:
+    """Navigate Bridge -> Tasks -> Bridge to capture and OCR account stats."""
+    runner.connect()
+    ok = runner.run_entry("Common_Ensure_Bridge")
+    if ok:
+        ok = runner.run_entry("Sync_Open_Tasks")
+        runner.run_entry("Common_Ensure_Bridge")
+    return ok
+
+
+def execute_module(runner: "BH3Runner", module: str) -> bool:
+    """Dispatch a single automation module by ID."""
+    runner.connect()
+    handlers: dict[str, Callable[[], bool]] = {
+        "startup": lambda: runner.run_entry("Start_BH3"),
+        "lite": lambda: run_lite_module(runner),
+        "home": lambda: run_home_module(runner),
+        "material": lambda: runner.run_entry("Material_Start"),
+        "armada": lambda: runner.run_entry("Armada_Start"),
+        "claim": lambda: run_claim_module(runner),
+        "sync": lambda: runner.sync_stats(manage_app=False),
+        "exit": runner._stop_game_app,
+    }
+    handler = handlers.get(module)
+    if handler is None:
+        raise ValueError(f"Unknown module: {module}")
+    return handler()
