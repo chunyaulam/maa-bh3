@@ -59,9 +59,9 @@ maa-bh3/
 ├── src/
 │   ├── config.py               # YAML 設定檔讀寫
 │   ├── notify.py               # Telegram 與 Bark 推送通知（多語言 + Emoji 狀態）
-│   ├── runner.py               # MaaFramework Tasker、AdbController、數據 OCR 與持久化
 │   ├── stream.py               # scrcpy-server (H.264) + PyAV -> MJPEG 即時串流
-│   └── web.py                  # FastAPI 控制台、SSE 日誌／狀態、MJPEG 串流與 APScheduler 排程
+│   ├── runner/                 # 自動化任務套件（編排器、設備工作階段、狀態持久化、數據 OCR、CLI）
+│   └── web/                    # FastAPI 控制台套件（伺服器、Runtime/SSE、排程器、API 路由、Schema）
 ├── static/
 │   ├── vendor/pico.min.css     # 本地離線 Pico CSS v2
 │   └── index.html              # 單頁 Web Dashboard（支援英／繁／簡切換）

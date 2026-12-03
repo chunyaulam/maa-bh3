@@ -59,9 +59,9 @@ maa-bh3/
 ├── src/
 │   ├── config.py               # YAML config loader/saver
 │   ├── notify.py               # Telegram & Bark push notifications (i18n + emoji status)
-│   ├── runner.py               # MaaFramework Tasker, AdbController, stats OCR & persistence
 │   ├── stream.py               # scrcpy-server (H.264) + PyAV -> MJPEG live streamer
-│   └── web.py                  # FastAPI dashboard, SSE logs/status, MJPEG video, APScheduler
+│   ├── runner/                 # Automation package (orchestrator, device session, state, stats OCR, CLI)
+│   └── web/                    # FastAPI dashboard package (server, runtime/SSE, scheduler, routes, schemas)
 ├── static/
 │   ├── vendor/pico.min.css     # Local offline Pico CSS v2
 │   └── index.html              # Single-page Web Dashboard UI (en / zh-TW / zh-CN)

@@ -1,7 +1,7 @@
 [project]
 name = "maa-bh3"
 version = "0.1.0"
-description = "Add your description here"
+description = "Honkai Impact 3rd (CN) non-combat daily & weekly automation via MaaFramework, scrcpy-server, and FastAPI"
 requires-python = ">=3.13"
 dependencies = [
     "apscheduler>=3.11.3",

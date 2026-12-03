@@ -42,6 +42,10 @@ class ScrcpyStreamer:
         self._latest_jpeg: bytes | None = None
         self._frame_seq = 0
 
+    @property
+    def is_running(self) -> bool:
+        return self._running
+
     @staticmethod
     def is_available() -> bool:
         return SCRCPY_SERVER_PATH.exists()
@@ -200,6 +204,13 @@ class ScrcpyStreamer:
         if self._server_proc:
             try:
                 self._server_proc.terminate()
+                self._server_proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                try:
+                    self._server_proc.kill()
+                    self._server_proc.wait(timeout=1)
+                except Exception:
+                    pass
             except Exception:
                 pass
             self._server_proc = None

@@ -1,0 +1,124 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+from src.runner.orchestrator import BH3Runner
+from src.runner.state import load_json_dict, save_json_dict
+from src.runner.stats import extract_stats_from_frame
+
+
+class FakeReco:
+    def __init__(self, items):
+        self.raw_detail = {"all": items}
+
+
+class FakeNode:
+    def __init__(self, items):
+        self.recognition = FakeReco(items)
+
+
+class FakeDetail:
+    def __init__(self, items):
+        self.nodes = [FakeNode(items)]
+
+
+class FakeJob:
+    def __init__(self, items):
+        self._items = items
+
+    def wait(self):
+        return self
+
+    def get(self):
+        return FakeDetail(self._items)
+
+
+class StatsAndStateTests(unittest.TestCase):
+    def test_atomic_json_roundtrip(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "nested" / "stats.json"
+            save_json_dict(target, {"a": 1, "zh": "測試"})
+            self.assertEqual(load_json_dict(target), {"a": 1, "zh": "測試"})
+            self.assertEqual(load_json_dict(Path(tmp) / "missing.json"), {})
+
+    def test_extract_bridge_and_task_stats_fraction_activity(self) -> None:
+        tasker = MagicMock()
+
+        def fake_ocr(_algo, jocr, _img):
+            roi = jocr.roi
+            if roi == [750, 260, 520, 450]:
+                return FakeJob([{"text": "出击"}, {"text": "家园"}])
+            if roi == [450, 0, 820, 55]:
+                return FakeJob(
+                    [
+                        {"text": "180/240", "box": [500, 10, 60, 20]},
+                        {"text": "987654", "box": [800, 10, 60, 20]},
+                        {"text": "12345", "box": [1010, 10, 60, 20]},
+                    ]
+                )
+            if roi == [140, 85, 740, 620]:
+                return FakeJob(
+                    [
+                        {"text": "历练值", "box": [180, 600, 80, 20]},
+                        {"text": "3级", "box": [200, 110, 40, 20]},
+                        {"text": "450/1000", "box": [310, 110, 70, 20]},
+                        {"text": "8000/10000", "box": [600, 110, 90, 20]},
+                        {"text": "650/600", "box": [210, 630, 80, 20]},
+                    ]
+                )
+            return FakeJob([])
+
+        tasker.post_recognition.side_effect = fake_ocr
+        stats = {}
+        changed = extract_stats_from_frame(tasker, object(), stats, now=1700000000)
+        self.assertTrue(changed)
+        self.assertEqual(stats["stamina"]["value"], "180")
+        self.assertEqual(stats["coins"]["value"], "987654")
+        self.assertEqual(stats["crystals"]["value"], "12345")
+        self.assertEqual(stats["bp_level"], {"value": "3", "exp": "450", "max": "1000", "updated_at": 1700000000})
+        self.assertEqual(stats["weekly_bp"], {"value": "8000", "max": "10000", "updated_at": 1700000000})
+        self.assertEqual(stats["daily_activity"], {"value": "650", "max": "600", "updated_at": 1700000000})
+
+    def test_extract_standalone_activity_fallback_roi(self) -> None:
+        tasker = MagicMock()
+
+        def fake_ocr(_algo, jocr, _img):
+            roi = jocr.roi
+            if roi == [140, 85, 740, 620]:
+                return FakeJob([{"text": "本周限制", "box": [600, 100, 80, 20]}])
+            if roi == [140, 580, 220, 120]:
+                return FakeJob([{"text": "520", "box": [200, 635, 50, 20]}])
+            return FakeJob([])
+
+        tasker.post_recognition.side_effect = fake_ocr
+        stats = {}
+        changed = extract_stats_from_frame(tasker, object(), stats, now=1700000100)
+        self.assertTrue(changed)
+        self.assertEqual(stats["daily_activity"], {"value": "520", "max": "600", "updated_at": 1700000100})
+
+    def test_sync_stats_manage_app_sets_running_and_enforces_lock(self) -> None:
+        with patch("src.runner.orchestrator.load_config", return_value={"device": {"adb_path": "adb", "address": "1.2.3.4:5555", "package_name": "pkg"}}):
+            runner = BH3Runner()
+            runner.connect = MagicMock()
+            runner.run_entry = MagicMock(return_value=True)
+            runner._stop_game_app = MagicMock(return_value=True)
+            runner.device._tasker = object()
+
+            with patch("src.runner.orchestrator.save_json_dict"):
+                ok = runner.sync_stats(manage_app=True)
+            self.assertTrue(ok)
+            self.assertFalse(runner.state.running)
+            self.assertIsNone(runner.state.current_module)
+            runner._stop_game_app.assert_called_once()
+
+            runner._run_lock.acquire()
+            try:
+                with self.assertRaises(RuntimeError):
+                    runner.sync_stats(manage_app=True)
+            finally:
+                runner._run_lock.release()
+
+
+if __name__ == "__main__":
+    unittest.main()

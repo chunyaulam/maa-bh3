@@ -213,7 +213,16 @@
       justify-content: center;
       user-select: none;
     }
-    .video-wrap img { width: 100%; height: 100%; object-fit: contain; cursor: crosshair; display: block; }
+    .video-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: crosshair;
+      display: block;
+      -webkit-user-drag: none;
+      user-select: none;
+      touch-action: none;
+    }
     .video-wrap.paused img { display: none; }
     .paused-overlay {
       position: absolute;
@@ -285,23 +294,6 @@
       padding-top: 0.75rem;
       border-top: 1px dashed var(--pico-muted-border-color);
     }
-    .secret-wrap {
-      display: flex;
-      align-items: stretch;
-      gap: 0.4rem;
-      margin-bottom: var(--pico-spacing);
-    }
-    .secret-wrap:last-child { margin-bottom: 0; }
-    .secret-wrap input { margin-bottom: 0; flex: 1; min-width: 0; }
-    .secret-btn {
-      margin: 0;
-      padding: 0 0.65rem;
-      width: auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
     .toggle-row {
       display: flex;
       align-items: center;
@@ -326,8 +318,12 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    #langGroup { margin-bottom: 0.75rem; }
-    #langGroup button { margin: 0; font-size: 0.9rem; }
+    .lang-select {
+      width: auto;
+      margin: 0;
+      padding: 0.45rem 2rem 0.45rem 0.75rem;
+      font-size: 0.9rem;
+    }
   </style>
 </head>
 <body>
@@ -342,6 +338,11 @@
       <span id="runPill" class="pill">待機中</span>
     </div>
     <div class="actions">
+      <select id="langSelect" class="lang-select" aria-label="Language" onchange="changeLanguage(this.value)">
+        <option value="en">English</option>
+        <option value="zh-TW">繁體中文</option>
+        <option value="zh-CN">简体中文</option>
+      </select>
       <a href="https://github.com/chunyaulam/maa-bh3" target="_blank" rel="noopener noreferrer" role="button" class="secondary outline" title="GitHub: chunyaulam/maa-bh3">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
         <span>GitHub</span>
@@ -387,7 +388,7 @@
       </header>
       <div class="video-row">
         <div class="video-wrap" id="videoWrap">
-          <img id="videoStream" alt="redroid screen" />
+          <img id="videoStream" alt="redroid screen" draggable="false" />
           <div class="paused-overlay" id="pausedOverlay">串流已暫停</div>
         </div>
         <div class="nav-keys">
@@ -425,12 +426,6 @@
       <div class="grid">
         <div class="settings-card">
           <h4 id="secGeneral">一般與排程</h4>
-          <label id="lblLanguage">語言 / Language</label>
-          <div role="group" id="langGroup">
-            <button type="button" class="secondary outline" data-lang="en" onclick="changeLanguage('en')">English</button>
-            <button type="button" class="secondary outline" data-lang="zh-TW" onclick="changeLanguage('zh-TW')">繁體中文</button>
-            <button type="button" class="secondary outline" data-lang="zh-CN" onclick="changeLanguage('zh-CN')">简体中文</button>
-          </div>
           <label id="lblAddress" for="cfgAddress">位址 (IP:Port)</label>
           <input id="cfgAddress" type="text" placeholder="192.168.1.100:5555" />
           <div class="sub-group">
@@ -453,39 +448,15 @@
           </select>
           <div id="tgFields" class="sub-group" style="display: none;">
             <label id="lblTgToken" for="cfgTgToken">Telegram Bot Token</label>
-            <div class="secret-wrap">
-              <input id="cfgTgToken" type="password" autocomplete="off" placeholder="123456:ABC-DEF..." />
-              <button type="button" class="secret-btn secondary outline" onclick="toggleSecret('cfgTgToken', this)" title="Show / Hide">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-              <button type="button" class="secret-btn secondary outline" onclick="copySecret('cfgTgToken', this)" title="Copy">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              </button>
-            </div>
+            <input id="cfgTgToken" type="password" autocomplete="off" placeholder="123456:ABC-DEF..." />
             <label id="lblTgChatId" for="cfgTgChatId">Telegram Chat ID</label>
-            <div class="secret-wrap">
-              <input id="cfgTgChatId" type="password" autocomplete="off" placeholder="123456789" />
-              <button type="button" class="secret-btn secondary outline" onclick="toggleSecret('cfgTgChatId', this)" title="Show / Hide">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-              <button type="button" class="secret-btn secondary outline" onclick="copySecret('cfgTgChatId', this)" title="Copy">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              </button>
-            </div>
+            <input id="cfgTgChatId" type="password" autocomplete="off" placeholder="123456789" style="margin-bottom: 0;" />
           </div>
           <div id="barkFields" class="sub-group" style="display: none;">
             <label id="lblBarkUrl" for="cfgBarkUrl">Bark Server URL</label>
             <input id="cfgBarkUrl" type="text" placeholder="https://api.day.app" />
             <label id="lblBarkKey" for="cfgBarkKey">Bark Device Key</label>
-            <div class="secret-wrap">
-              <input id="cfgBarkKey" type="password" autocomplete="off" placeholder="your-device-key" />
-              <button type="button" class="secret-btn secondary outline" onclick="toggleSecret('cfgBarkKey', this)" title="Show / Hide">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-              <button type="button" class="secret-btn secondary outline" onclick="copySecret('cfgBarkKey', this)" title="Copy">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              </button>
-            </div>
+            <input id="cfgBarkKey" type="password" autocomplete="off" placeholder="your-device-key" style="margin-bottom: 0;" />
           </div>
           <div id="notifyTestRow" class="notify-test-row" style="display: none;">
             <button id="testNotifyBtn" type="button" class="secondary outline" onclick="testNotify()">測試推送</button>
@@ -715,6 +686,48 @@
     let gameStats = {};
     let lastRunState = { running: false, current_module: null };
 
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getAuthToken() {
+      return localStorage.getItem("maa_bh3_token") || "";
+    }
+
+    function authQuery(prefix = "&") {
+      const tok = getAuthToken();
+      return tok ? `${prefix}token=${encodeURIComponent(tok)}` : "";
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = new Headers(options.headers || {});
+      const tok = getAuthToken();
+      if (tok) headers.set("Authorization", `Bearer ${tok}`);
+      let res = await fetch(url, { ...options, headers });
+      if (res.status === 401) {
+        const entered = window.prompt("API Token required:");
+        if (entered !== null && entered.trim()) {
+          localStorage.setItem("maa_bh3_token", entered.trim());
+          headers.set("Authorization", `Bearer ${entered.trim()}`);
+          res = await fetch(url, { ...options, headers });
+        }
+      }
+      if (!res.ok) {
+        let detail = `HTTP ${res.status}`;
+        try {
+          const err = await res.json();
+          if (err && err.detail) detail = `${detail}: ${err.detail}`;
+        } catch {}
+        appendLog(`[Web Error] ${url} -> ${detail}`);
+      }
+      return res;
+    }
+
     function t() {
       return I18N[currentLang] || I18N["zh-TW"];
     }
@@ -740,7 +753,6 @@
       document.getElementById("hdrConfig").textContent = tr.hdrConfig;
       document.getElementById("secGeneral").textContent = tr.secGeneral;
       document.getElementById("secNotify").textContent = tr.secNotify;
-      document.getElementById("lblLanguage").textContent = tr.lblLanguage;
       document.getElementById("lblAddress").textContent = tr.lblAddress;
       document.getElementById("lblSchedEnabled").textContent = tr.lblSchedEnabled;
       document.getElementById("lblCron").textContent = tr.lblCron;
@@ -761,10 +773,7 @@
       document.getElementById("btnMenu").title = tr.btnMenu;
       document.getElementById("screenHint").textContent = tr.screenHint;
       document.getElementById("pausedOverlay").textContent = tr.pausedOverlay;
-      document.querySelectorAll("#langGroup button").forEach(btn => {
-        const active = btn.dataset.lang === currentLang;
-        btn.className = active ? "" : "secondary outline";
-      });
+      document.getElementById("langSelect").value = currentLang;
 
       const pill = document.getElementById("runPill");
       pill.textContent = lastRunState.running ? (tr.running + (lastRunState.current_module || "...")) : tr.idle;
@@ -772,6 +781,15 @@
       document.getElementById("streamState").textContent = streamPaused ? tr.paused : tr.streaming;
       renderStats();
       renderModules();
+    }
+
+    function parseTimestampSec(val) {
+      if (!val) return 0;
+      if (typeof val === "number" || /^\d+$/.test(String(val).trim())) {
+        return Number(val);
+      }
+      const ms = Date.parse(String(val).trim().replace(" ", "T"));
+      return Number.isFinite(ms) ? Math.floor(ms / 1000) : 0;
     }
 
     function formatRelTime(tsSec) {
@@ -799,19 +817,19 @@
       const coin = gameStats.coins || {};
       const currenciesHtml = `
         <div class="stat-currencies">
-          <div class="stat-tile" title="${labels.crystals || 'Crystals'}">
+          <div class="stat-tile" title="${escapeHtml(labels.crystals || 'Crystals')}">
             <div class="stat-tile-head">
-              <span class="stat-tile-label" style="color:#60a5fa;">◆ ${labels.crystals || 'Crystals'}</span>
-              <span class="stat-ago">${formatRelTime(cry.updated_at)}</span>
+              <span class="stat-tile-label" style="color:#60a5fa;">◆ ${escapeHtml(labels.crystals || 'Crystals')}</span>
+              <span class="stat-ago">${escapeHtml(formatRelTime(cry.updated_at))}</span>
             </div>
-            <div class="stat-tile-val">${fmtNum(cry.value)}</div>
+            <div class="stat-tile-val">${escapeHtml(fmtNum(cry.value))}</div>
           </div>
-          <div class="stat-tile" title="${labels.coins || 'Coins'}">
+          <div class="stat-tile" title="${escapeHtml(labels.coins || 'Coins')}">
             <div class="stat-tile-head">
-              <span class="stat-tile-label" style="color:#fbbf24;">● ${labels.coins || 'Coins'}</span>
-              <span class="stat-ago">${formatRelTime(coin.updated_at)}</span>
+              <span class="stat-tile-label" style="color:#fbbf24;">● ${escapeHtml(labels.coins || 'Coins')}</span>
+              <span class="stat-ago">${escapeHtml(formatRelTime(coin.updated_at))}</span>
             </div>
-            <div class="stat-tile-val">${fmtNum(coin.value)}</div>
+            <div class="stat-tile-val">${escapeHtml(fmtNum(coin.value))}</div>
           </div>
         </div>
       `;
@@ -826,19 +844,25 @@
       const barsHtml = bars.map(({ key, color, defaultMax, prefix }) => {
         const s = gameStats[key] || {};
         const hasVal = s.value !== undefined && s.value !== "";
-        const valNum = hasVal ? Number(s.value) : 0;
+        const hasExp = key === "bp_level" && s.exp !== undefined && s.exp !== "";
+        const valNum = hasExp ? Number(s.exp) : (hasVal ? Number(s.value) : 0);
         const maxNum = Number(s.max || defaultMax || 100);
-        const pct = hasVal && maxNum > 0 ? Math.min(100, Math.round((valNum / maxNum) * 100)) : 0;
+        const pct = (hasVal || hasExp) && maxNum > 0
+          ? Math.min(100, Math.round((valNum / maxNum) * 100))
+          : 0;
+        const barWidth = key === "bp_level" && !hasExp ? (hasVal ? 100 : 0) : pct;
         const valText = hasVal ? (prefix ? `${prefix}${s.value}` : fmtNum(s.value)) : "--";
-        const maxText = s.max ? ` / ${fmtNum(s.max)}` : "";
+        const maxText = hasExp
+          ? ` (${fmtNum(s.exp)} / ${fmtNum(s.max)})`
+          : (s.max ? ` / ${fmtNum(s.max)}` : "");
         return `
           <div class="stat-bar-card">
             <div class="stat-bar-top">
-              <span class="stat-bar-title">${labels[key] || key} <span class="stat-ago">· ${formatRelTime(s.updated_at)}</span></span>
-              <span class="stat-bar-num">${valText}<span>${maxText}</span></span>
+              <span class="stat-bar-title">${escapeHtml(labels[key] || key)} <span class="stat-ago">· ${escapeHtml(formatRelTime(s.updated_at))}</span></span>
+              <span class="stat-bar-num">${escapeHtml(valText)}<span>${escapeHtml(maxText)}</span></span>
             </div>
             <div class="stat-track">
-              <div class="stat-fill" style="width:${key === 'bp_level' ? 100 : pct}%; background:${color}; opacity:${hasVal ? 1 : 0.25};"></div>
+              <div class="stat-fill" style="width:${barWidth}%; background:${color}; opacity:${hasVal ? 1 : 0.25};"></div>
             </div>
           </div>
         `;
@@ -854,7 +878,7 @@
         appConfig.web.language = lang;
       }
       applyTranslations();
-      const res = await fetch("/api/language", {
+      const res = await apiFetch("/api/language", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ language: lang })
@@ -873,17 +897,18 @@
         const st = statuses[key] || "idle";
         const stLabel = (tr.statusMap && tr.statusMap[st]) || st;
         const tsRaw = lastCompleted[key] || "";
-        const tsShort = tsRaw ? tsRaw.slice(5, 16) : "";
+        const tsSec = parseTimestampSec(tsRaw);
+        const tsAgo = tsSec ? formatRelTime(tsSec) : "";
         const row = document.createElement("div");
         row.className = "task-item";
         row.innerHTML = `
           <label>
-            <input type="checkbox" value="${key}" ${checked ? "checked" : ""} />
-            <span>${label}</span>
+            <input type="checkbox" value="${escapeHtml(key)}" ${checked ? "checked" : ""} />
+            <span>${escapeHtml(label)}</span>
           </label>
           <span class="task-meta">
-            ${tsShort ? `<span class="last-time" title="${tsRaw}">${tsShort}</span>` : ""}
-            <span class="badge ${st}">${stLabel}</span>
+            ${tsAgo ? `<span class="last-time" title="${escapeHtml(tsRaw)}">${escapeHtml(tsAgo)}</span>` : ""}
+            <span class="badge ${escapeHtml(st)}">${escapeHtml(stLabel)}</span>
           </span>
         `;
         el.appendChild(row);
@@ -902,7 +927,7 @@
         if (streamPaused) {
           img.removeAttribute("src");
         } else if (!img.getAttribute("src")) {
-          img.src = "/api/video?t=" + Date.now();
+          img.src = "/api/video?t=" + Date.now() + authQuery("&");
         }
       }
       if (typeof data.stream_fps === "number") updateFps(data.stream_fps);
@@ -930,7 +955,7 @@
     }
 
     async function toggleStream() {
-      const res = await fetch("/api/stream/toggle", { method: "POST" });
+      const res = await apiFetch("/api/stream/toggle", { method: "POST" });
       if (res.ok) {
         const data = await res.json();
         streamPaused = data.stream_paused;
@@ -939,7 +964,7 @@
         if (streamPaused) {
           img.removeAttribute("src");
         } else {
-          img.src = "/api/video?t=" + Date.now();
+          img.src = "/api/video?t=" + Date.now() + authQuery("&");
         }
         applyTranslations();
       }
@@ -947,7 +972,7 @@
 
     async function startRun() {
       const modules = Array.from(document.querySelectorAll("#moduleList input:checked")).map(cb => cb.value);
-      await fetch("/api/run", {
+      await apiFetch("/api/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ modules })
@@ -955,7 +980,7 @@
     }
 
     async function stopRun() {
-      await fetch("/api/stop", { method: "POST" });
+      await apiFetch("/api/stop", { method: "POST" });
     }
 
     async function syncStats() {
@@ -963,7 +988,7 @@
       btn.disabled = true;
       btn.textContent = t().syncing;
       try {
-        const res = await fetch("/api/sync", { method: "POST" });
+        const res = await apiFetch("/api/sync", { method: "POST" });
         if (res.ok) {
           const data = await res.json();
           if (data.stats) gameStats = data.stats;
@@ -976,36 +1001,11 @@
     }
 
     async function sendKey(key) {
-      await fetch("/api/key", {
+      await apiFetch("/api/key", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ key })
       });
-    }
-
-    function toggleSecret(inputId, btn) {
-      const inp = document.getElementById(inputId);
-      const showing = inp.type === "text";
-      inp.type = showing ? "password" : "text";
-      btn.classList.toggle("outline", showing);
-    }
-
-    async function copySecret(inputId, btn) {
-      const val = document.getElementById(inputId).value;
-      if (!val) return;
-      try {
-        await navigator.clipboard.writeText(val);
-      } catch {
-        const inp = document.getElementById(inputId);
-        const prev = inp.type;
-        inp.type = "text";
-        inp.select();
-        document.execCommand("copy");
-        inp.type = prev;
-      }
-      const orig = btn.innerHTML;
-      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
-      setTimeout(() => { btn.innerHTML = orig; }, 1200);
     }
 
     function onNotifyProviderChange() {
@@ -1060,12 +1060,14 @@
     async function saveConfig() {
       if (!appConfig) return;
       collectConfigFromModal();
-      const res = await fetch("/api/config", {
+      const res = await apiFetch("/api/config", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(appConfig)
       });
       if (res.ok) {
+        const saved = await res.json();
+        if (saved && saved.config) appConfig = saved.config;
         appendLog(t().cfgSaved);
         closeSettings();
       }
@@ -1076,7 +1078,7 @@
       collectConfigFromModal();
       const statusEl = document.getElementById("notifyTestStatus");
       statusEl.textContent = "...";
-      const res = await fetch("/api/notify/test", {
+      const res = await apiFetch("/api/notify/test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(appConfig)
@@ -1096,9 +1098,11 @@
 
     function toDeviceCoords(evt) {
       const rect = videoEl.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
       const w = videoEl.naturalWidth || resolution.width || 1280;
       const h = videoEl.naturalHeight || resolution.height || 720;
       const scale = Math.min(rect.width / w, rect.height / h);
+      if (scale <= 0) return null;
       const dispW = w * scale;
       const dispH = h * scale;
       const offsetX = (rect.width - dispW) / 2;
@@ -1111,32 +1115,41 @@
       };
     }
 
+    videoEl.addEventListener("dragstart", e => e.preventDefault());
     videoEl.addEventListener("pointerdown", e => {
       if (lastRunState.running || streamPaused) return;
+      e.preventDefault();
+      if (videoEl.setPointerCapture) {
+        try { videoEl.setPointerCapture(e.pointerId); } catch {}
+      }
       dragStart = toDeviceCoords(e);
     });
+    videoEl.addEventListener("pointercancel", () => { dragStart = null; });
     videoEl.addEventListener("pointerup", async e => {
       if (!dragStart || lastRunState.running || streamPaused) return;
       const end = toDeviceCoords(e);
-      const dist = Math.hypot(end.x - dragStart.x, end.y - dragStart.y);
+      if (!end) { dragStart = null; return; }
+      const start = dragStart;
+      dragStart = null;
+      const dist = Math.hypot(end.x - start.x, end.y - start.y);
       if (dist < 12) {
-        await fetch("/api/tap", {
+        await apiFetch("/api/tap", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(end)
         });
       } else {
-        await fetch("/api/swipe", {
+        await apiFetch("/api/swipe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ x1: dragStart.x, y1: dragStart.y, x2: end.x, y2: end.y, duration: 300 })
+          body: JSON.stringify({ x1: start.x, y1: start.y, x2: end.x, y2: end.y, duration: 300 })
         });
       }
-      dragStart = null;
     });
 
     async function init() {
-      const res = await fetch("/api/status");
+      const res = await apiFetch("/api/status");
+      if (!res.ok) return;
       const data = await res.json();
       appConfig = data.config;
       if (appConfig.web && appConfig.web.language && I18N[appConfig.web.language]) {
@@ -1159,7 +1172,7 @@
       applyTranslations();
       applyStatus(data);
 
-      const sse = new EventSource("/api/stream");
+      const sse = new EventSource("/api/stream" + authQuery("?"));
       sse.addEventListener("status", e => applyStatus(JSON.parse(e.data)));
       sse.addEventListener("fps", e => updateFps(JSON.parse(e.data).stream_fps));
       sse.addEventListener("log", e => appendLog(JSON.parse(e.data).line));

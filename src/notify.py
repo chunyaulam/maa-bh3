@@ -1,13 +1,32 @@
+import ipaddress
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any, Callable
 
 
+def validate_http_url(url: str) -> str:
+    """Validate that a webhook/notification URL uses http(s) and is not a link-local metadata IP."""
+    cleaned = url.strip().rstrip("/")
+    parsed = urllib.parse.urlparse(cleaned)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc or not parsed.hostname:
+        raise ValueError(f"Invalid HTTP(S) URL: {url!r}")
+    try:
+        ip = ipaddress.ip_address(parsed.hostname)
+        if ip.is_link_local or ip.is_multicast or ip.is_unspecified:
+            raise ValueError(f"Disallowed target IP address: {parsed.hostname}")
+    except ValueError as exc:
+        if "Disallowed target IP" in str(exc):
+            raise
+    return cleaned
+
+
 def _post_json(url: str, payload: dict[str, Any], timeout: int = 10) -> tuple[bool, str]:
+    cleaned_url = validate_http_url(url)
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(
-        url,
+        cleaned_url,
         data=data,
         headers={"Content-Type": "application/json; charset=utf-8"},
         method="POST",
@@ -106,12 +125,18 @@ def send_notifications(
 
     bark = notif.get("bark", {})
     if bark.get("enabled"):
-        server = str(bark.get("server_url", "https://api.day.app")).strip().rstrip("/")
+        server_raw = str(bark.get("server_url", "https://api.day.app")).strip()
         key = str(bark.get("device_key", "")).strip()
-        if server and key:
-            url = f"{server}/push"
-            ok, msg = _post_json(url, {"device_key": key, "title": title, "body": body, "group": "maa-bh3"})
-            results["bark"] = "ok" if ok else msg
+        if server_raw and key:
+            try:
+                server = validate_http_url(server_raw)
+                url = f"{server}/push"
+                ok, msg = _post_json(
+                    url, {"device_key": key, "title": title, "body": body, "group": "maa-bh3"}
+                )
+                results["bark"] = "ok" if ok else msg
+            except ValueError as exc:
+                results["bark"] = str(exc)
             if on_log:
                 on_log(f"Bark notification -> {results['bark']}")
         else:

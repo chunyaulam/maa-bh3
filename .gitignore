@@ -15,3 +15,4 @@ debug/
 *.log
 .last_run.json
 .stats.json
+data/

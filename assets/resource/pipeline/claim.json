@@ -14,15 +14,6 @@
     "roi": [50, 90, 450, 150],
     "action": "DoNothing"
   },
-  "Claim_Start": {
-    "recognition": "OCR",
-    "expected": ["出击", "家园", "舰团"],
-    "roi": [750, 260, 520, 450],
-    "action": "Click",
-    "target": [50, 140, 10, 10],
-    "post_delay": 2500,
-    "next": ["Claim_OneClick_Tasks"]
-  },
   "Claim_Tasks_Flow": {
     "recognition": "DirectHit",
     "action": "DoNothing",

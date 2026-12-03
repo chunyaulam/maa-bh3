@@ -3,9 +3,13 @@ __pycache__/
 *.py[cod]
 .git/
 docs/
+tests/
 *.png
 debug/
 *.log
 config.yaml
+.last_run.json
+.stats.json
+data/
 PROPOSAL.md
 KNOWN_ISSUES.md

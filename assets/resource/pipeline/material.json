@@ -21,7 +21,8 @@
     "roi": [560, 460, 180, 120],
     "action": "Click",
     "target": [210, 40, 10, 10],
-    "post_delay": 2000
+    "post_delay": 2000,
+    "next": ["Material_Back_Bridge"]
   },
   "Material_Click_Go": {
     "recognition": "OCR",
