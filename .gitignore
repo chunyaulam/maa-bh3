@@ -13,3 +13,5 @@ __pycache__/
 !docs/*.png
 debug/
 *.log
+.last_run.json
+.stats.json

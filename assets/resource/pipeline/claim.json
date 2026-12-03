@@ -1,9 +1,31 @@
 {
-  "Claim_Start": {
-    "recognition": "DirectHit",
+  "Claim_Open_Tasks": {
+    "recognition": "OCR",
+    "expected": ["出击", "家园", "舰团"],
+    "roi": [750, 260, 520, 450],
     "action": "Click",
-    "target": [60, 155, 10, 10],
-    "post_delay": 2000,
+    "target": [50, 140, 10, 10],
+    "post_delay": 2500,
+    "next": ["Claim_Tasks_Ready"]
+  },
+  "Claim_Tasks_Ready": {
+    "recognition": "OCR",
+    "expected": ["作战任务", "历练值", "每周分享"],
+    "roi": [50, 90, 450, 150],
+    "action": "DoNothing"
+  },
+  "Claim_Start": {
+    "recognition": "OCR",
+    "expected": ["出击", "家园", "舰团"],
+    "roi": [750, 260, 520, 450],
+    "action": "Click",
+    "target": [50, 140, 10, 10],
+    "post_delay": 2500,
+    "next": ["Claim_OneClick_Tasks"]
+  },
+  "Claim_Tasks_Flow": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
     "next": ["Claim_OneClick_Tasks", "Claim_Activity_Chest"]
   },
   "Claim_OneClick_Tasks": {
@@ -69,6 +91,36 @@
     "next": ["Claim_Back_Bridge"]
   },
   "Claim_Back_Bridge": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "next": ["Common_Ensure_Bridge"]
+  },
+  "Claim_Mail_Start": {
+    "recognition": "OCR",
+    "expected": ["出击", "家园", "舰团"],
+    "roi": [750, 260, 520, 450],
+    "action": "Click",
+    "target": [95, 320, 10, 10],
+    "post_delay": 2000,
+    "next": ["Claim_Mail_OneClick"]
+  },
+  "Claim_Mail_OneClick": {
+    "recognition": "OCR",
+    "expected": "一键领取",
+    "roi": [1010, 635, 240, 70],
+    "action": "Click",
+    "post_delay": 2000,
+    "next": ["Claim_Mail_Dismiss", "Claim_Final_Bridge"]
+  },
+  "Claim_Mail_Dismiss": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Claim_Final_Bridge"]
+  },
+  "Claim_Final_Bridge": {
     "recognition": "DirectHit",
     "action": "DoNothing",
     "next": ["Common_Ensure_Bridge"]

@@ -5,31 +5,31 @@
     "package": "com.miHoYo.enterprise.NGHSoD/com.miHoYo.overridenativeactivity.OverrideNativeActivity",
     "post_delay": 8000,
     "next": [
-      "Startup_Bridge_Ready",
       "Startup_Dismiss_Download",
       "Startup_Click_Claim",
       "Startup_Click_Confirm",
       "Startup_Close_Announcement",
       "Startup_Close_EventBanner",
       "Startup_Tap_Login",
-      "Startup_Tap_LauncherIcon"
+      "Startup_Tap_LauncherIcon",
+      "Startup_Bridge_Ready"
     ],
-    "timeout": 90000
+    "timeout": 120000
   },
   "Startup_Loop": {
     "recognition": "DirectHit",
     "action": "DoNothing",
     "post_delay": 1500,
     "next": [
-      "Startup_Bridge_Ready",
       "Startup_Dismiss_Download",
       "Startup_Click_Claim",
       "Startup_Click_Confirm",
       "Startup_Close_Announcement",
       "Startup_Close_EventBanner",
-      "Startup_Tap_Login"
+      "Startup_Tap_Login",
+      "Startup_Bridge_Ready"
     ],
-    "timeout": 60000
+    "timeout": 90000
   },
   "Startup_Dismiss_Download": {
     "recognition": "OCR",
@@ -90,7 +90,7 @@
   },
   "Startup_Tap_Login": {
     "recognition": "OCR",
-    "expected": ["点击任意位置", "进入游戏"],
+    "expected": ["点击任意位置", "进入游戏", "卓国服"],
     "action": "Click",
     "target": [640, 360, 20, 20],
     "post_delay": 3000,

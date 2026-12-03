@@ -1,6 +1,6 @@
 # maa-bh3
 
-English | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md)
+English | [繁體中文](docs/README.zh-TW.md) | [简体中文](docs/README.zh-CN.md)
 
 Honkai Impact 3rd (CN server, `com.miHoYo.enterprise.NGHSoD`) non-combat daily & weekly task automation tool powered by **MaaFramework (Python SDK)**, **scrcpy-server**, and **FastAPI**, designed for `redroid` Android containers (supports both `linux/arm64` and `linux/amd64`).
 
@@ -18,10 +18,12 @@ Honkai Impact 3rd (CN server, `com.miHoYo.enterprise.NGHSoD`) non-combat daily &
 | **Pipeline** | `home` (Coins & Errands) | ✅ Done | Collect Home coins, claim & dispatch Home errands (verified) |
 | **Pipeline** | `material` | ✅ Done | Material Events One-Click LITE (verified) |
 | **Pipeline** | `armada` | ✅ Done | Auto-request & submit `8/8` Recycling Commissions + claim Armada Pool (verified) |
-| **Pipeline** | `claim` & `exit` | ✅ Done | Claim BP tasks, `600` activity chests, unlocked Pioneer BP rewards, `force-stop` exit (verified) |
-| **Pipeline** | `lite` & `home` (Expedition) | 🚧 In Progress | Implemented (`Sim Battle`, `Weekly Quiz`, `Universal Mirage ×5`, `Expedition + Stamina Refill`) with `Common_Ensure_Bridge` recovery; needs 0% → 100% cold-start check |
-| **Testing** | 0% → 100% Cold-Start Run | ⬜ Planned | Full end-to-end verification after daily 04:00 reset |
-| **Web UI** | FastAPI Dashboard & SSE | ✅ Done | Module checklist & Start/Stop, SSE live logs, Settings modal (server-persisted `zh-TW`/`zh-CN`/`en`, device address, daily `0 6 * * *` cron), mobile-responsive layout |
+| **Pipeline** | `claim` & `exit` | ✅ Done | Claim BP tasks, `600` activity chests, unlocked Pioneer BP rewards, one-click Mail rewards, `force-stop` exit (verified) |
+| **Pipeline** | `lite` & `home` (Expedition) | ✅ Done | `Sim Battle`, `Weekly Quiz`, `Universal Mirage ×5`, `Expedition + Stamina Refill` with `Common_Ensure_Bridge` recovery (verified) |
+| **Pipeline** | `sync` | ✅ Done | Dual-mode account stats OCR sync (in-pipeline `sync` + standalone `--module sync` / UI Sync button) |
+| **Testing** | 0% → 100% Cold-Start Run | 🚧 In Progress | Initial cold-start pass verified; pending additional repeated runs and Docker container verification |
+| **Web UI** | Pico CSS v2 & Account Stats | ✅ Done | Offline `Pico CSS v2` dark theme, Account Stats panel, Module checklist with last-completed timestamps, Start/Stop, SSE live logs |
+| **Web UI** | Settings & Notifications | ✅ Done | `<dialog>` Settings (`en`/`zh-TW`/`zh-CN` segmented switcher, device address, daily time picker enabled by default, Telegram/Bark push with masked secrets & Test Push) |
 | **Web UI** | Live Screen & Remote Control | ✅ Done | Built-in `scrcpy-server 4.0` + `PyAV` MJPEG live stream (with FPS counter, pause/resume toggle), web tap/swipe control, Android Back/Home/Recents icon keys |
 | **Deploy** | Docker Multi-Arch | ✅ Done | `Dockerfile` & `docker-compose.yml` (`linux/arm64` & `linux/amd64`), verified on RK3588 (`aarch64`) |
 
@@ -34,8 +36,10 @@ Honkai Impact 3rd (CN server, `com.miHoYo.enterprise.NGHSoD`) non-combat daily &
 - **Home (家园)**: Collects Home coins, claims & dispatches errands, claims & re-dispatches expeditions (with automatic stamina potion refill), clearing Story Stages (`3/3`).
 - **Material Events (材料活动)**: Runs daily LITE sweep.
 - **Armada (舰团)**: Requests new commissions if needed, submits all `8/8` Recycling Commissions, and claims the Armada Pool.
-- **Reward Claim & Exit**: Claims all completed Battle Pass tasks, daily `600` activity chests, unlocked Pioneer BP rewards, and force-stops the game.
-- **Web Dashboard**: Real-time `scrcpy-server` live screen stream with FPS counter, pause/resume toggle, interactive click/swipe & Android navigation buttons, live logs, and cron scheduling.
+- **Reward Claim & Exit**: Claims all completed Battle Pass tasks, daily `600` activity chests, unlocked Pioneer BP rewards, and one-click Mail rewards, then force-stops the game.
+- **Account Stats & Sync (`sync`)**: Automatically extracts Stamina, Crystals, Coins, Daily Activity, BP Level, and Weekly BP via OCR during runs, or on-demand via the standalone `sync` mode (`--module sync` / Web UI Sync button).
+- **Telegram / Bark Notifications**: Sends localized completion and failure summaries with emoji module statuses (`✅`/`❌`), configurable and testable from the Settings dialog.
+- **Offline Pico CSS v2 Web Dashboard**: Real-time `scrcpy-server` live screen stream (black screen when paused), FPS counter, interactive click/swipe & Android navigation buttons, last-completed timestamps per module, SSE live logs, and daily time-picker scheduling.
 
 ---
 
@@ -47,16 +51,20 @@ maa-bh3/
 │   ├── scrcpy-server           # scrcpy-server v4.0 binary pushed to redroid for live streaming
 │   └── resource/
 │       ├── model/ocr/          # ppocr_v4 Chinese OCR models (det.onnx, rec.onnx, keys.txt)
-│       └── pipeline/           # MaaFramework JSON pipelines (common, startup, lite, home, material, armada, claim)
+│       └── pipeline/           # MaaFramework JSON pipelines (common, startup, lite, home, material, armada, claim, sync)
 ├── docs/
-│   └── dashboard.png           # Web Dashboard screenshot
+│   ├── dashboard.png           # Web Dashboard screenshot
+│   ├── README.zh-TW.md         # Traditional Chinese README
+│   └── README.zh-CN.md         # Simplified Chinese README
 ├── src/
 │   ├── config.py               # YAML config loader/saver
-│   ├── runner.py               # MaaFramework Tasker & AdbController wrapper
+│   ├── notify.py               # Telegram & Bark push notifications (i18n + emoji status)
+│   ├── runner.py               # MaaFramework Tasker, AdbController, stats OCR & persistence
 │   ├── stream.py               # scrcpy-server (H.264) + PyAV -> MJPEG live streamer
 │   └── web.py                  # FastAPI dashboard, SSE logs/status, MJPEG video, APScheduler
 ├── static/
-│   └── index.html              # Single-page Web Dashboard UI (zh-TW / zh-CN / en)
+│   ├── vendor/pico.min.css     # Local offline Pico CSS v2
+│   └── index.html              # Single-page Web Dashboard UI (en / zh-TW / zh-CN)
 ├── config.yaml.example         # Sample configuration file
 ├── Dockerfile                  # Multi-arch Docker image (Debian Bookworm + uv + adb)
 ├── docker-compose.yml          # Docker Compose service (port 18333, TZ=Asia/Hong_Kong)

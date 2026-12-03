@@ -17,6 +17,8 @@ tasks:
     armada_commissions: true
     armada_pool: true
     claim_rewards: true
+    claim_mail: true
+    sync_stats: true
     exit_game: true
   weekly:
     weekly_quiz: true
@@ -28,7 +30,7 @@ stamina:
   max_potions_per_run: 5
 
 schedule:
-  enabled: false
+  enabled: true
   cron: "0 6 * * *"
 
 web:
@@ -36,3 +38,13 @@ web:
   port: 18333
   stream_enabled_by_default: true
   language: "zh-TW"
+
+notifications:
+  telegram:
+    enabled: false
+    bot_token: ""
+    chat_id: ""
+  bark:
+    enabled: false
+    server_url: "https://api.day.app"
+    device_key: ""

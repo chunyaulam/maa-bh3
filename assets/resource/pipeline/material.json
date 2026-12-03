@@ -1,17 +1,19 @@
 {
   "Material_Start": {
-    "recognition": "DirectHit",
+    "recognition": "OCR",
+    "expected": ["出击", "家园", "舰团"],
+    "roi": [750, 260, 520, 450],
     "action": "Click",
-    "target": [60, 155, 10, 10],
+    "target": [50, 140, 10, 10],
     "post_delay": 2500,
-    "next": ["Material_Already_Done", "Material_Find_Task", "Material_Back_Bridge"]
+    "next": ["Material_Find_Task"]
   },
   "Material_Find_Task": {
     "recognition": "OCR",
     "expected": "材料活动",
     "roi": [200, 150, 550, 450],
     "action": "DoNothing",
-    "next": ["Material_Already_Done", "Material_Click_Go", "Material_Back_Bridge"]
+    "next": ["Material_Already_Done", "Material_Click_Go"]
   },
   "Material_Already_Done": {
     "recognition": "OCR",
@@ -27,7 +29,7 @@
     "roi": [560, 460, 180, 120],
     "action": "Click",
     "post_delay": 2500,
-    "next": ["Material_Click_Lite", "Material_Back_Bridge"]
+    "next": ["Material_Click_Lite"]
   },
   "Material_Click_Lite": {
     "recognition": "OCR",

@@ -1,142 +1,209 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>maa-bh3 Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f8cff'/%3E%3Cpath d='M16 6l8 4.5v11L16 26l-8-4.5v-11L16 6z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/vendor/pico.min.css" />
   <style>
     :root {
-      --bg: #0f1117;
-      --panel: #181b23;
-      --border: #2a2f3d;
-      --text: #e6e9f0;
-      --muted: #8b93a7;
+      --pico-font-size: 93.75%;
+      --pico-spacing: 0.75rem;
+      --pico-form-element-spacing-vertical: 0.5rem;
+      --pico-form-element-spacing-horizontal: 0.75rem;
       --accent: #4f8cff;
       --green: #2ecc71;
       --yellow: #f1c40f;
       --red: #e74c3c;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    header {
+    body { margin: 0; min-height: 100vh; }
+    header.topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 20px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; }
-    .pill {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #252a38;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .pill.running { background: rgba(79,140,255,0.2); color: var(--accent); }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    button, select {
-      border: 1px solid var(--border);
-      background: #232836;
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    button:hover, select:hover { border-color: var(--accent); }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.danger { background: var(--red); border-color: var(--red); color: #fff; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    main {
-      display: grid;
-      grid-template-columns: minmax(440px, 1.15fr) 1fr;
-      gap: 16px;
-      padding: 16px 20px;
-      max-width: 1440px;
-      margin: 0 auto;
-      align-items: stretch;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-    }
-    .card-logs {
-      grid-column: 1 / -1;
-    }
-    @media (max-width: 960px) {
-      main { grid-template-columns: 1fr; }
-      .card-logs { grid-column: 1; }
-    }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 14px;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      padding: 0.75rem 1.25rem;
+      background: var(--pico-card-background-color);
+      border-bottom: 1px solid var(--pico-muted-border-color);
+      gap: 0.75rem;
       flex-wrap: wrap;
     }
-    .task-list {
+    .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 1.15rem; }
+    .pill {
+      font-size: 0.8rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: var(--pico-secondary-background);
+      color: var(--pico-muted-color);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .pill.running { background: rgba(79,140,255,0.22); color: var(--accent); }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .actions button, .actions a[role="button"] {
+      margin: 0;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    main.dashboard {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+      display: grid;
+      grid-template-columns: minmax(250px, 0.85fr) minmax(300px, 0.95fr) minmax(380px, 1.2fr);
+      gap: 1rem;
+      align-items: stretch;
+    }
+    .card-logs { grid-column: 1 / -1; }
+    @media (max-width: 1120px) {
+      main.dashboard { grid-template-columns: 1fr; }
+      .card-logs { grid-column: 1; }
+    }
+    article.panel {
+      margin: 0;
+      padding: 1.15rem 1.25rem;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      flex: 1;
     }
+    article.panel > header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin: 0 0 0.85rem 0;
+      padding: 0 0 0.65rem 0;
+      background: transparent;
+      border-bottom: 1px solid var(--pico-muted-border-color);
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--pico-muted-color);
+    }
+    .task-list { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
     .task-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
-      background: #12151c;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
+      padding: 0.4rem 0.65rem;
+      background: var(--pico-background-color);
+      border: 1px solid var(--pico-muted-border-color);
+      border-radius: var(--pico-border-radius);
+      font-size: 0.85rem;
     }
-    .task-item label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
-    .module-actions {
+    .stats-grid {
       display: flex;
-      gap: 8px;
-      margin-top: 12px;
+      flex-direction: column;
+      gap: 0.55rem;
+      flex: 1;
     }
-    .module-actions button { flex: 1; }
+    .stat-currencies {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .stat-tile {
+      background: var(--pico-background-color);
+      border: 1px solid var(--pico-muted-border-color);
+      border-radius: var(--pico-border-radius);
+      padding: 0.6rem 0.75rem;
+      min-width: 0;
+    }
+    .stat-tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      color: var(--pico-muted-color);
+      margin-bottom: 0.2rem;
+    }
+    .stat-tile-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 600;
+    }
+    .stat-tile-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--pico-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat-bar-card {
+      background: var(--pico-background-color);
+      border: 1px solid var(--pico-muted-border-color);
+      border-radius: var(--pico-border-radius);
+      padding: 0.55rem 0.75rem;
+    }
+    .stat-bar-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .stat-bar-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--pico-muted-color);
+    }
+    .stat-bar-num {
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--pico-color);
+    }
+    .stat-bar-num span {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--pico-muted-color);
+    }
+    .stat-track {
+      height: 6px;
+      background: #1b202b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .stat-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .stat-ago {
+      font-size: 0.72rem;
+      color: var(--pico-muted-color);
+    }
+    .task-item label { display: flex; align-items: center; gap: 0.55rem; cursor: pointer; flex: 1; margin: 0; }
+    .task-item input[type="checkbox"] { margin: 0; }
+    .task-meta { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+    .last-time { font-size: 0.78rem; color: var(--pico-muted-color); font-variant-numeric: tabular-nums; }
+    .module-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.75rem; }
+    .module-actions button { margin: 0; }
     .badge {
-      font-size: 11px;
-      padding: 2px 8px;
+      font-size: 0.78rem;
+      padding: 0.15rem 0.55rem;
       border-radius: 6px;
-      background: #252a38;
-      color: var(--muted);
+      background: var(--pico-secondary-background);
+      color: var(--pico-muted-color);
+      font-weight: 600;
     }
     .badge.running { background: rgba(79,140,255,0.2); color: var(--accent); }
     .badge.done { background: rgba(46,204,113,0.18); color: var(--green); }
     .badge.failed { background: rgba(231,76,60,0.2); color: var(--red); }
     .badge.pending { background: rgba(241,196,15,0.15); color: var(--yellow); }
-    .video-row {
-      display: flex;
-      gap: 10px;
-      flex: 1;
-      align-items: stretch;
-    }
+
+    .video-row { display: flex; gap: 0.65rem; flex: 1; align-items: stretch; }
     .video-wrap {
       position: relative;
       background: #090b0f;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      border: 1px solid var(--pico-muted-border-color);
+      border-radius: var(--pico-border-radius);
       overflow: hidden;
       flex: 1;
       min-height: 220px;
@@ -146,28 +213,8 @@
       justify-content: center;
       user-select: none;
     }
-    .screen-toolbar {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 10px;
-    }
-    .icon-btn {
-      width: 42px;
-      height: 42px;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 10px;
-    }
-    .video-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      cursor: crosshair;
-      display: block;
-    }
+    .video-wrap img { width: 100%; height: 100%; object-fit: contain; cursor: crosshair; display: block; }
+    .video-wrap.paused img { display: none; }
     .paused-overlay {
       position: absolute;
       inset: 0;
@@ -175,169 +222,283 @@
       display: none;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
-      color: var(--muted);
+      font-size: 0.95rem;
+      color: var(--pico-muted-color);
+      font-weight: 600;
       pointer-events: none;
     }
-    .paused-overlay.show { display: flex; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; }
-    .logs {
-      background: #0b0d12;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      width: 100%;
-      height: 240px;
+    .video-wrap.paused .paused-overlay { display: flex; }
+    .nav-keys { display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; }
+    .nav-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hint { font-size: 0.85rem; color: var(--pico-muted-color); margin-top: 0.5rem; margin-bottom: 0; }
+    .log-box {
+      background: #090b0f;
+      border: 1px solid var(--pico-muted-border-color);
+      border-radius: var(--pico-border-radius);
+      padding: 0.65rem;
+      height: 190px;
       overflow-y: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      font-size: 0.85rem;
       line-height: 1.5;
       white-space: pre-wrap;
     }
-    /* Settings Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
-    }
-    .modal-backdrop.show { display: flex; }
-    .modal {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+
+    /* Settings Dialog */
+    dialog#settingsModal > article {
+      max-width: 800px;
       width: 100%;
-      max-width: 420px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      margin: 0;
+      padding: 1.25rem;
     }
-    .modal-header {
+    dialog#settingsModal > article > header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
-      font-weight: 700;
-      font-size: 16px;
+      margin-bottom: 1rem;
+      padding-bottom: 0.6rem;
     }
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 13px; }
-    .field input[type="text"], .field select {
-      background: #12151c;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      width: 100%;
+    dialog#settingsModal > article > header h3 { margin: 0; font-size: 1.1rem; }
+    .settings-card {
+      background: var(--pico-background-color);
+      border: 1px solid var(--pico-muted-border-color);
+      border-radius: var(--pico-border-radius);
+      padding: 0.9rem;
     }
+    .settings-card h4 {
+      margin: 0 0 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--pico-muted-border-color);
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+    .sub-group {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--pico-muted-border-color);
+    }
+    .secret-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 0.4rem;
+      margin-bottom: var(--pico-spacing);
+    }
+    .secret-wrap:last-child { margin-bottom: 0; }
+    .secret-wrap input { margin-bottom: 0; flex: 1; min-width: 0; }
+    .secret-btn {
+      margin: 0;
+      padding: 0 0.65rem;
+      width: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .toggle-row input[role="switch"] { margin: 0; }
+    .notify-test-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--pico-muted-border-color);
+    }
+    .notify-test-row button { margin: 0; width: auto; }
+    .notify-test-status {
+      font-size: 0.85rem;
+      color: var(--pico-muted-color);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #langGroup { margin-bottom: 0.75rem; }
+    #langGroup button { margin: 0; font-size: 0.9rem; }
   </style>
 </head>
 <body>
-  <header>
+  <header class="topbar">
     <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true" style="flex-shrink:0;">
+        <rect width="32" height="32" rx="8" fill="#4f8cff" />
+        <path d="M16 6l8 4.5v11L16 26l-8-4.5v-11L16 6z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" />
+        <circle cx="16" cy="16" r="3.5" fill="#fff" />
+      </svg>
       <span id="titleText">maa-bh3 控制台</span>
       <span id="runPill" class="pill">待機中</span>
     </div>
     <div class="actions">
-      <a href="https://github.com/chunyaulam/maa-bh3" target="_blank" rel="noopener noreferrer" title="GitHub: chunyaulam/maa-bh3" style="text-decoration:none;">
-        <button type="button" style="display:flex; align-items:center; gap:6px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-          <span>GitHub</span>
-        </button>
+      <a href="https://github.com/chunyaulam/maa-bh3" target="_blank" rel="noopener noreferrer" role="button" class="secondary outline" title="GitHub: chunyaulam/maa-bh3">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>GitHub</span>
       </a>
-      <button id="settingsBtn" onclick="openSettings()" title="Settings" style="display:flex; align-items:center; gap:6px;">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <button id="settingsBtn" class="secondary outline" onclick="openSettings()" title="Settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span id="settingsBtnText">設定</span>
       </button>
     </div>
   </header>
 
-  <main>
-    <!-- 1. Modules -->
-    <div class="card">
-      <h2><span id="hdrModules">任務模組</span></h2>
-      <div id="moduleList" class="task-list"></div>
+  <main class="dashboard">
+    <!-- 1. Game Stats -->
+    <article class="panel">
+      <header>
+        <span id="hdrStats">遊戲數據</span>
+        <button id="syncStatsBtn" class="secondary outline" style="padding: 0.25rem 0.65rem; font-size: 0.82rem; margin: 0;" onclick="syncStats()">同步</button>
+      </header>
+      <div class="stats-grid" id="statsGrid"></div>
+    </article>
+
+    <!-- 2. Modules -->
+    <article class="panel">
+      <header>
+        <span id="hdrModules">任務模組</span>
+      </header>
+      <div class="task-list" id="moduleList"></div>
       <div class="module-actions">
-        <button id="startBtn" class="primary" onclick="startRun()">開始任務</button>
-        <button id="stopBtn" class="danger" onclick="stopRun()" disabled>停止</button>
+        <button id="startBtn" onclick="startRun()">開始任務</button>
+        <button id="stopBtn" class="contrast" onclick="stopRun()" disabled>停止</button>
       </div>
-    </div>
+    </article>
 
     <!-- 2. Live Screen -->
-    <div class="card">
-      <h2>
+    <article class="panel">
+      <header>
         <span id="hdrScreen">即時畫面</span>
-        <span style="display:flex; align-items:center; gap:6px;">
-          <span id="fpsBadge" class="pill">0.0 FPS</span>
+        <div class="actions">
+          <span id="fpsBadge" class="pill">-- FPS</span>
           <span id="streamState" class="pill">串流中</span>
-          <button id="streamBtn" onclick="toggleStream()" style="padding:4px 10px; font-size:12px;">暫停串流</button>
-        </span>
-      </h2>
-      <div class="video-row">
-        <div class="video-wrap">
-          <img id="videoStream" src="/api/video" alt="redroid live screen" draggable="false" />
-          <div id="pausedOverlay" class="paused-overlay">串流已暫停</div>
+          <button id="streamBtn" class="secondary outline" onclick="toggleStream()">暫停串流</button>
         </div>
-        <div class="screen-toolbar">
-          <button id="btnBack" class="icon-btn" onclick="sendKey(4)" title="返回" aria-label="Back">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/></svg>
+      </header>
+      <div class="video-row">
+        <div class="video-wrap" id="videoWrap">
+          <img id="videoStream" alt="redroid screen" />
+          <div class="paused-overlay" id="pausedOverlay">串流已暫停</div>
+        </div>
+        <div class="nav-keys">
+          <button class="nav-btn secondary outline" id="btnBack" onclick="sendKey(4)" title="返回">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
-          <button id="btnHome" class="icon-btn" onclick="sendKey(3)" title="主畫面" aria-label="Home">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/></svg>
+          <button class="nav-btn secondary outline" id="btnHome" onclick="sendKey(3)" title="主畫面">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg>
           </button>
-          <button id="btnMenu" class="icon-btn" onclick="sendKey(187)" title="多工選單" aria-label="Recents">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          <button class="nav-btn secondary outline" id="btnMenu" onclick="sendKey(187)" title="多工選單">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
           </button>
         </div>
       </div>
-      <div id="screenHint" class="hint">待機時可直接喺畫面點擊或拖曳，遙控 redroid 點擊／滑動。</div>
-    </div>
+      <p class="hint" id="screenHint">待機時可直接喺畫面點擊或拖曳，遙控 redroid 點擊／滑動。</p>
+    </article>
 
-    <!-- 3. Logs (100% width) -->
-    <div class="card card-logs">
-      <h2>
+    <!-- 3. Logs -->
+    <article class="panel card-logs">
+      <header>
         <span id="hdrLogs">執行日誌</span>
-        <button id="clearLogBtn" onclick="clearLogs()">清除</button>
-      </h2>
-      <div id="logBox" class="logs"></div>
-    </div>
+        <button id="clearLogBtn" class="secondary outline" style="padding: 0.25rem 0.65rem; font-size: 0.82rem; margin: 0;" onclick="clearLogs()">清除</button>
+      </header>
+      <div class="log-box" id="logBox"></div>
+    </article>
   </main>
 
-  <!-- Settings Modal -->
-  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettings()">
-    <div class="modal">
-      <div class="modal-header">
-        <span id="hdrConfig">設定</span>
-        <button onclick="closeSettings()" style="padding: 4px 10px;">✕</button>
+  <!-- Settings Dialog -->
+  <dialog id="settingsModal" onclick="if(event.target===this) closeSettings()">
+    <article>
+      <header>
+        <h3 id="hdrConfig">設定</h3>
+        <button aria-label="Close" rel="prev" onclick="closeSettings()"></button>
+      </header>
+      <div class="grid">
+        <div class="settings-card">
+          <h4 id="secGeneral">一般與排程</h4>
+          <label id="lblLanguage">語言 / Language</label>
+          <div role="group" id="langGroup">
+            <button type="button" class="secondary outline" data-lang="en" onclick="changeLanguage('en')">English</button>
+            <button type="button" class="secondary outline" data-lang="zh-TW" onclick="changeLanguage('zh-TW')">繁體中文</button>
+            <button type="button" class="secondary outline" data-lang="zh-CN" onclick="changeLanguage('zh-CN')">简体中文</button>
+          </div>
+          <label id="lblAddress" for="cfgAddress">位址 (IP:Port)</label>
+          <input id="cfgAddress" type="text" placeholder="192.168.1.100:5555" />
+          <div class="sub-group">
+            <div class="toggle-row">
+              <span id="lblSchedEnabled">啟用每日定時執行</span>
+              <input id="cfgSchedEnabled" type="checkbox" role="switch" />
+            </div>
+            <label id="lblCron" for="cfgSchedTime">每日執行時間</label>
+            <input id="cfgSchedTime" type="time" value="06:00" style="margin-bottom: 0;" />
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h4 id="secNotify">推送通知</h4>
+          <label id="lblNotifyProvider" for="cfgNotifyProvider">推送方式</label>
+          <select id="cfgNotifyProvider" onchange="onNotifyProviderChange()">
+            <option value="none" id="optNotifyNone">關閉</option>
+            <option value="telegram">Telegram</option>
+            <option value="bark">Bark</option>
+          </select>
+          <div id="tgFields" class="sub-group" style="display: none;">
+            <label id="lblTgToken" for="cfgTgToken">Telegram Bot Token</label>
+            <div class="secret-wrap">
+              <input id="cfgTgToken" type="password" autocomplete="off" placeholder="123456:ABC-DEF..." />
+              <button type="button" class="secret-btn secondary outline" onclick="toggleSecret('cfgTgToken', this)" title="Show / Hide">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button type="button" class="secret-btn secondary outline" onclick="copySecret('cfgTgToken', this)" title="Copy">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+            <label id="lblTgChatId" for="cfgTgChatId">Telegram Chat ID</label>
+            <div class="secret-wrap">
+              <input id="cfgTgChatId" type="password" autocomplete="off" placeholder="123456789" />
+              <button type="button" class="secret-btn secondary outline" onclick="toggleSecret('cfgTgChatId', this)" title="Show / Hide">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button type="button" class="secret-btn secondary outline" onclick="copySecret('cfgTgChatId', this)" title="Copy">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="barkFields" class="sub-group" style="display: none;">
+            <label id="lblBarkUrl" for="cfgBarkUrl">Bark Server URL</label>
+            <input id="cfgBarkUrl" type="text" placeholder="https://api.day.app" />
+            <label id="lblBarkKey" for="cfgBarkKey">Bark Device Key</label>
+            <div class="secret-wrap">
+              <input id="cfgBarkKey" type="password" autocomplete="off" placeholder="your-device-key" />
+              <button type="button" class="secret-btn secondary outline" onclick="toggleSecret('cfgBarkKey', this)" title="Show / Hide">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button type="button" class="secret-btn secondary outline" onclick="copySecret('cfgBarkKey', this)" title="Copy">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="notifyTestRow" class="notify-test-row" style="display: none;">
+            <button id="testNotifyBtn" type="button" class="secondary outline" onclick="testNotify()">測試推送</button>
+            <span id="notifyTestStatus" class="notify-test-status"></span>
+          </div>
+        </div>
       </div>
-      <div class="field">
-        <label id="lblLanguage">語言 / Language</label>
-        <select id="langSelect" onchange="changeLanguage(this.value)">
-          <option value="zh-TW">繁體中文</option>
-          <option value="zh-CN">简体中文</option>
-          <option value="en">English</option>
-        </select>
-      </div>
-      <div class="field">
-        <label id="lblAddress">redroid 位址 (IP:Port)</label>
-        <input id="cfgAddress" type="text" placeholder="192.168.1.100:5555" />
-      </div>
-      <div class="field">
-        <label><input id="cfgSchedEnabled" type="checkbox" /> <span id="lblSchedEnabled">啟用每日定時執行</span></label>
-      </div>
-      <div class="field">
-        <label id="lblCron">Cron 排程表達式</label>
-        <input id="cfgCron" type="text" placeholder="0 6 * * *" />
-      </div>
-      <div class="actions" style="justify-content: flex-end; margin-top: 14px;">
-        <button id="cancelCfgBtn" onclick="closeSettings()">關閉</button>
-        <button id="saveCfgBtn" class="primary" onclick="saveConfig()">儲存設定</button>
-      </div>
-    </div>
-  </div>
+      <footer>
+        <button id="cancelCfgBtn" class="secondary" onclick="closeSettings()">關閉</button>
+        <button id="saveCfgBtn" onclick="saveConfig()">儲存設定</button>
+      </footer>
+    </article>
+  </dialog>
 
   <script>
     const I18N = {
@@ -354,11 +515,37 @@
         start: "開始任務",
         stop: "停止",
         hdrModules: "任務模組",
-        hdrConfig: "裝置、語言與排程設定",
+        hdrStats: "遊戲數據",
+        syncBtn: "同步",
+        syncing: "同步中...",
+        statEmpty: "尚未讀取",
+        timeJustNow: "剛剛",
+        timeMinAgo: "分鐘前",
+        timeHourAgo: "小時前",
+        timeDayAgo: "天前",
+        statLabels: {
+          stamina: "體力",
+          daily_activity: "每日歷練",
+          crystals: "水晶",
+          coins: "金幣",
+          bp_level: "憑證等級",
+          weekly_bp: "本週憑證"
+        },
+        hdrConfig: "設定",
+        secGeneral: "一般與排程",
+        secNotify: "推送通知",
         lblLanguage: "語言",
-        lblAddress: "redroid 位址 (IP:Port)",
+        lblAddress: "位址 (IP:Port)",
         lblSchedEnabled: "啟用每日定時執行",
-        lblCron: "Cron 排程表達式",
+        lblCron: "每日執行時間",
+        lblNotifyProvider: "推送方式",
+        optNotifyNone: "關閉",
+        lblTgToken: "Telegram Bot Token",
+        lblTgChatId: "Telegram Chat ID",
+        lblBarkUrl: "Bark 伺服器位址",
+        lblBarkKey: "Bark Device Key",
+        testNotify: "測試推送",
+        notifySent: "[Web] 測試推送結果: ",
         saveCfg: "儲存設定",
         cancelCfg: "關閉",
         hdrScreen: "即時畫面",
@@ -377,7 +564,8 @@
           home: "家園：金幣、打工、遠征（每日）",
           material: "材料活動減負（每日）",
           armada: "艦團委託 8/8 ＋ 獎池（每日）",
-          claim: "領取任務、600 寶箱與作戰獎勵（每日）",
+          claim: "領取任務、寶箱、作戰獎勵與郵件（每日）",
+          sync: "同步遊戲數據（每日）",
           exit: "退出遊戲（每日）"
         }
       },
@@ -394,11 +582,37 @@
         start: "开始任务",
         stop: "停止",
         hdrModules: "任务模块",
-        hdrConfig: "设备、语言与排程设置",
+        hdrStats: "游戏数据",
+        syncBtn: "同步",
+        syncing: "同步中...",
+        statEmpty: "尚未读取",
+        timeJustNow: "刚刚",
+        timeMinAgo: "分钟前",
+        timeHourAgo: "小时前",
+        timeDayAgo: "天前",
+        statLabels: {
+          stamina: "体力",
+          daily_activity: "每日历练",
+          crystals: "水晶",
+          coins: "金币",
+          bp_level: "凭证等级",
+          weekly_bp: "本周凭证"
+        },
+        hdrConfig: "设置",
+        secGeneral: "常规与排程",
+        secNotify: "推送通知",
         lblLanguage: "语言",
-        lblAddress: "redroid 地址 (IP:Port)",
+        lblAddress: "地址 (IP:Port)",
         lblSchedEnabled: "启用每日定时执行",
-        lblCron: "Cron 排程表达式",
+        lblCron: "每日执行时间",
+        lblNotifyProvider: "推送方式",
+        optNotifyNone: "关闭",
+        lblTgToken: "Telegram Bot Token",
+        lblTgChatId: "Telegram Chat ID",
+        lblBarkUrl: "Bark 服务器地址",
+        lblBarkKey: "Bark Device Key",
+        testNotify: "测试推送",
+        notifySent: "[Web] 测试推送结果: ",
         saveCfg: "保存设置",
         cancelCfg: "关闭",
         hdrScreen: "实时画面",
@@ -417,7 +631,8 @@
           home: "家园：金币、打工、远征（每日）",
           material: "材料活动减负（每日）",
           armada: "舰团委托 8/8 ＋ 奖池（每日）",
-          claim: "领取任务、600 宝箱与作战奖励（每日）",
+          claim: "领取任务、宝箱、作战奖励与邮件（每日）",
+          sync: "同步游戏数据（每日）",
           exit: "退出游戏（每日）"
         }
       },
@@ -434,11 +649,37 @@
         start: "Start Tasks",
         stop: "Stop",
         hdrModules: "Modules",
-        hdrConfig: "Device, Language & Schedule",
+        hdrStats: "Account Stats",
+        syncBtn: "Sync",
+        syncing: "Syncing...",
+        statEmpty: "No data",
+        timeJustNow: "just now",
+        timeMinAgo: "m ago",
+        timeHourAgo: "h ago",
+        timeDayAgo: "d ago",
+        statLabels: {
+          stamina: "Stamina",
+          daily_activity: "Daily Activity",
+          crystals: "Crystals",
+          coins: "Coins",
+          bp_level: "BP Level",
+          weekly_bp: "Weekly BP"
+        },
+        hdrConfig: "Settings",
+        secGeneral: "General & Schedule",
+        secNotify: "Push Notifications",
         lblLanguage: "Language",
-        lblAddress: "redroid Address (IP:Port)",
+        lblAddress: "Address (IP:Port)",
         lblSchedEnabled: "Enable Daily Schedule",
-        lblCron: "Cron Expression",
+        lblCron: "Daily Run Time",
+        lblNotifyProvider: "Notification Method",
+        optNotifyNone: "Off",
+        lblTgToken: "Telegram Bot Token",
+        lblTgChatId: "Telegram Chat ID",
+        lblBarkUrl: "Bark Server URL",
+        lblBarkKey: "Bark Device Key",
+        testNotify: "Test Push",
+        notifySent: "[Web] Test push result: ",
         saveCfg: "Save Config",
         cancelCfg: "Close",
         hdrScreen: "Live Screen",
@@ -457,7 +698,8 @@
           home: "Home: Coins, Errands & Expedition (Daily)",
           material: "Material Events LITE (Daily)",
           armada: "Armada 8/8 & Pool (Daily)",
-          claim: "Claim Tasks, 600 Chests & BP (Daily)",
+          claim: "Claim Tasks, Chests, BP & Mail (Daily)",
+          sync: "Sync Account Stats (Daily)",
           exit: "Exit Game (Daily)"
         }
       }
@@ -469,6 +711,8 @@
     let streamFps = 0.0;
     let resolution = { width: 1280, height: 720 };
     let statuses = {};
+    let lastCompleted = {};
+    let gameStats = {};
     let lastRunState = { running: false, current_module: null };
 
     function t() {
@@ -476,11 +720,11 @@
     }
 
     function openSettings() {
-      document.getElementById("settingsModal").classList.add("show");
+      document.getElementById("settingsModal").showModal();
     }
 
     function closeSettings() {
-      document.getElementById("settingsModal").classList.remove("show");
+      document.getElementById("settingsModal").close();
     }
 
     function applyTranslations() {
@@ -491,11 +735,22 @@
       document.getElementById("startBtn").textContent = tr.start;
       document.getElementById("stopBtn").textContent = tr.stop;
       document.getElementById("hdrModules").textContent = tr.hdrModules;
+      document.getElementById("hdrStats").textContent = tr.hdrStats;
+      document.getElementById("syncStatsBtn").textContent = tr.syncBtn;
       document.getElementById("hdrConfig").textContent = tr.hdrConfig;
+      document.getElementById("secGeneral").textContent = tr.secGeneral;
+      document.getElementById("secNotify").textContent = tr.secNotify;
       document.getElementById("lblLanguage").textContent = tr.lblLanguage;
       document.getElementById("lblAddress").textContent = tr.lblAddress;
       document.getElementById("lblSchedEnabled").textContent = tr.lblSchedEnabled;
       document.getElementById("lblCron").textContent = tr.lblCron;
+      document.getElementById("lblNotifyProvider").textContent = tr.lblNotifyProvider;
+      document.getElementById("optNotifyNone").textContent = tr.optNotifyNone;
+      document.getElementById("lblTgToken").textContent = tr.lblTgToken;
+      document.getElementById("lblTgChatId").textContent = tr.lblTgChatId;
+      document.getElementById("lblBarkUrl").textContent = tr.lblBarkUrl;
+      document.getElementById("lblBarkKey").textContent = tr.lblBarkKey;
+      document.getElementById("testNotifyBtn").textContent = tr.testNotify;
       document.getElementById("saveCfgBtn").textContent = tr.saveCfg;
       document.getElementById("cancelCfgBtn").textContent = tr.cancelCfg;
       document.getElementById("hdrScreen").textContent = tr.hdrScreen;
@@ -506,13 +761,90 @@
       document.getElementById("btnMenu").title = tr.btnMenu;
       document.getElementById("screenHint").textContent = tr.screenHint;
       document.getElementById("pausedOverlay").textContent = tr.pausedOverlay;
-      document.getElementById("langSelect").value = currentLang;
+      document.querySelectorAll("#langGroup button").forEach(btn => {
+        const active = btn.dataset.lang === currentLang;
+        btn.className = active ? "" : "secondary outline";
+      });
 
       const pill = document.getElementById("runPill");
       pill.textContent = lastRunState.running ? (tr.running + (lastRunState.current_module || "...")) : tr.idle;
       document.getElementById("streamBtn").textContent = streamPaused ? tr.resumeStream : tr.pauseStream;
       document.getElementById("streamState").textContent = streamPaused ? tr.paused : tr.streaming;
+      renderStats();
       renderModules();
+    }
+
+    function formatRelTime(tsSec) {
+      const tr = t();
+      if (!tsSec) return tr.statEmpty;
+      const diff = Math.max(0, Math.floor(Date.now() / 1000) - Number(tsSec));
+      if (diff < 60) return tr.timeJustNow;
+      if (diff < 3600) return `${Math.floor(diff / 60)}${tr.timeMinAgo}`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}${tr.timeHourAgo}`;
+      return `${Math.floor(diff / 86400)}${tr.timeDayAgo}`;
+    }
+
+    function fmtNum(v) {
+      if (v === undefined || v === null || v === "") return "--";
+      const n = Number(v);
+      return Number.isFinite(n) ? n.toLocaleString() : String(v);
+    }
+
+    function renderStats() {
+      const tr = t();
+      const el = document.getElementById("statsGrid");
+      const labels = tr.statLabels || {};
+
+      const cry = gameStats.crystals || {};
+      const coin = gameStats.coins || {};
+      const currenciesHtml = `
+        <div class="stat-currencies">
+          <div class="stat-tile" title="${labels.crystals || 'Crystals'}">
+            <div class="stat-tile-head">
+              <span class="stat-tile-label" style="color:#60a5fa;">◆ ${labels.crystals || 'Crystals'}</span>
+              <span class="stat-ago">${formatRelTime(cry.updated_at)}</span>
+            </div>
+            <div class="stat-tile-val">${fmtNum(cry.value)}</div>
+          </div>
+          <div class="stat-tile" title="${labels.coins || 'Coins'}">
+            <div class="stat-tile-head">
+              <span class="stat-tile-label" style="color:#fbbf24;">● ${labels.coins || 'Coins'}</span>
+              <span class="stat-ago">${formatRelTime(coin.updated_at)}</span>
+            </div>
+            <div class="stat-tile-val">${fmtNum(coin.value)}</div>
+          </div>
+        </div>
+      `;
+
+      const bars = [
+        { key: "stamina", color: "#a78bfa", defaultMax: 240 },
+        { key: "daily_activity", color: "#facc15", defaultMax: 600 },
+        { key: "weekly_bp", color: "#34d399", defaultMax: 10000 },
+        { key: "bp_level", color: "#38bdf8", defaultMax: 1000, prefix: "Lv." }
+      ];
+
+      const barsHtml = bars.map(({ key, color, defaultMax, prefix }) => {
+        const s = gameStats[key] || {};
+        const hasVal = s.value !== undefined && s.value !== "";
+        const valNum = hasVal ? Number(s.value) : 0;
+        const maxNum = Number(s.max || defaultMax || 100);
+        const pct = hasVal && maxNum > 0 ? Math.min(100, Math.round((valNum / maxNum) * 100)) : 0;
+        const valText = hasVal ? (prefix ? `${prefix}${s.value}` : fmtNum(s.value)) : "--";
+        const maxText = s.max ? ` / ${fmtNum(s.max)}` : "";
+        return `
+          <div class="stat-bar-card">
+            <div class="stat-bar-top">
+              <span class="stat-bar-title">${labels[key] || key} <span class="stat-ago">· ${formatRelTime(s.updated_at)}</span></span>
+              <span class="stat-bar-num">${valText}<span>${maxText}</span></span>
+            </div>
+            <div class="stat-track">
+              <div class="stat-fill" style="width:${key === 'bp_level' ? 100 : pct}%; background:${color}; opacity:${hasVal ? 1 : 0.25};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      el.innerHTML = currenciesHtml + barsHtml;
     }
 
     async function changeLanguage(lang) {
@@ -540,6 +872,8 @@
         const checked = key in checkedMap ? checkedMap[key] : true;
         const st = statuses[key] || "idle";
         const stLabel = (tr.statusMap && tr.statusMap[st]) || st;
+        const tsRaw = lastCompleted[key] || "";
+        const tsShort = tsRaw ? tsRaw.slice(5, 16) : "";
         const row = document.createElement("div");
         row.className = "task-item";
         row.innerHTML = `
@@ -547,71 +881,47 @@
             <input type="checkbox" value="${key}" ${checked ? "checked" : ""} />
             <span>${label}</span>
           </label>
-          <span class="badge ${st}">${stLabel}</span>
+          <span class="task-meta">
+            ${tsShort ? `<span class="last-time" title="${tsRaw}">${tsShort}</span>` : ""}
+            <span class="badge ${st}">${stLabel}</span>
+          </span>
         `;
         el.appendChild(row);
       });
     }
 
     function applyStatus(data) {
-      lastRunState = { running: Boolean(data.running), current_module: data.current_module };
-      const tr = t();
-      const pill = document.getElementById("runPill");
-      const startBtn = document.getElementById("startBtn");
-      const stopBtn = document.getElementById("stopBtn");
-      if (data.running) {
-        pill.textContent = tr.running + (data.current_module || "...");
-        pill.classList.add("running");
-        startBtn.disabled = true;
-        stopBtn.disabled = false;
-      } else {
-        pill.textContent = tr.idle;
-        pill.classList.remove("running");
-        startBtn.disabled = false;
-        stopBtn.disabled = true;
-      }
-      if (data.statuses) {
-        statuses = data.statuses;
-        renderModules();
-      }
-      if (typeof data.stream_fps === "number") {
-        updateFps(data.stream_fps);
-      }
+      lastRunState = { running: Boolean(data.running), current_module: data.current_module || null };
+      statuses = data.statuses || {};
+      if (data.last_completed) lastCompleted = data.last_completed;
+      if (data.stats) gameStats = data.stats;
       if (typeof data.stream_paused === "boolean") {
-        setStreamUI(data.stream_paused);
+        streamPaused = data.stream_paused;
+        document.getElementById("videoWrap").classList.toggle("paused", streamPaused);
+        const img = document.getElementById("videoStream");
+        if (streamPaused) {
+          img.removeAttribute("src");
+        } else if (!img.getAttribute("src")) {
+          img.src = "/api/video?t=" + Date.now();
+        }
       }
+      if (typeof data.stream_fps === "number") updateFps(data.stream_fps);
+      const pill = document.getElementById("runPill");
+      pill.classList.toggle("running", lastRunState.running);
+      document.getElementById("startBtn").disabled = lastRunState.running;
+      document.getElementById("stopBtn").disabled = !lastRunState.running;
+      document.getElementById("syncStatsBtn").disabled = lastRunState.running;
+      applyTranslations();
     }
 
     function updateFps(fps) {
-      streamFps = Number(fps || 0);
-      document.getElementById("fpsBadge").textContent = streamFps.toFixed(1) + " FPS";
-    }
-
-    function setStreamUI(paused) {
-      const tr = t();
-      if (streamPaused === paused && document.getElementById("videoStream").dataset.init) return;
-      streamPaused = paused;
-      const img = document.getElementById("videoStream");
-      const btn = document.getElementById("streamBtn");
-      const state = document.getElementById("streamState");
-      const overlay = document.getElementById("pausedOverlay");
-      img.dataset.init = "1";
-      if (paused) {
-        img.src = "/api/screenshot?t=" + Date.now();
-        btn.textContent = tr.resumeStream;
-        state.textContent = tr.paused;
-        overlay.classList.add("show");
-      } else {
-        img.src = "/api/video?t=" + Date.now();
-        btn.textContent = tr.pauseStream;
-        state.textContent = tr.streaming;
-        overlay.classList.remove("show");
-      }
+      streamFps = fps || 0;
+      document.getElementById("fpsBadge").textContent = `${streamFps.toFixed(1)} FPS`;
     }
 
     function appendLog(line) {
       const box = document.getElementById("logBox");
-      box.textContent += line + "\n";
+      box.textContent += (box.textContent ? "\n" : "") + line;
       box.scrollTop = box.scrollHeight;
     }
 
@@ -620,26 +930,49 @@
     }
 
     async function toggleStream() {
-      const res = await fetch("/api/stream/toggle", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ paused: !streamPaused })
-      });
-      const data = await res.json();
-      setStreamUI(data.stream_paused);
+      const res = await fetch("/api/stream/toggle", { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        streamPaused = data.stream_paused;
+        document.getElementById("videoWrap").classList.toggle("paused", streamPaused);
+        const img = document.getElementById("videoStream");
+        if (streamPaused) {
+          img.removeAttribute("src");
+        } else {
+          img.src = "/api/video?t=" + Date.now();
+        }
+        applyTranslations();
+      }
     }
 
     async function startRun() {
-      const selected = Array.from(document.querySelectorAll("#moduleList input:checked")).map(i => i.value);
+      const modules = Array.from(document.querySelectorAll("#moduleList input:checked")).map(cb => cb.value);
       await fetch("/api/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ modules: selected })
+        body: JSON.stringify({ modules })
       });
     }
 
     async function stopRun() {
       await fetch("/api/stop", { method: "POST" });
+    }
+
+    async function syncStats() {
+      const btn = document.getElementById("syncStatsBtn");
+      btn.disabled = true;
+      btn.textContent = t().syncing;
+      try {
+        const res = await fetch("/api/sync", { method: "POST" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.stats) gameStats = data.stats;
+          renderStats();
+        }
+      } finally {
+        btn.disabled = lastRunState.running;
+        btn.textContent = t().syncBtn;
+      }
     }
 
     async function sendKey(key) {
@@ -650,13 +983,83 @@
       });
     }
 
-    async function saveConfig() {
+    function toggleSecret(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      const showing = inp.type === "text";
+      inp.type = showing ? "password" : "text";
+      btn.classList.toggle("outline", showing);
+    }
+
+    async function copySecret(inputId, btn) {
+      const val = document.getElementById(inputId).value;
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+      } catch {
+        const inp = document.getElementById(inputId);
+        const prev = inp.type;
+        inp.type = "text";
+        inp.select();
+        document.execCommand("copy");
+        inp.type = prev;
+      }
+      const orig = btn.innerHTML;
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      setTimeout(() => { btn.innerHTML = orig; }, 1200);
+    }
+
+    function onNotifyProviderChange() {
+      const provider = document.getElementById("cfgNotifyProvider").value;
+      document.getElementById("tgFields").style.display = provider === "telegram" ? "block" : "none";
+      document.getElementById("barkFields").style.display = provider === "bark" ? "block" : "none";
+      document.getElementById("notifyTestRow").style.display = provider === "none" ? "none" : "flex";
+      document.getElementById("notifyTestStatus").textContent = "";
+    }
+
+    function cronToTime(cron) {
+      const parts = String(cron || "").trim().split(/\s+/);
+      if (parts.length >= 2 && /^\d+$/.test(parts[0]) && /^\d+$/.test(parts[1])) {
+        const m = String(Math.min(59, Math.max(0, Number(parts[0])))).padStart(2, "0");
+        const h = String(Math.min(23, Math.max(0, Number(parts[1])))).padStart(2, "0");
+        return `${h}:${m}`;
+      }
+      return "06:00";
+    }
+
+    function timeToCron(timeStr) {
+      const [hRaw, mRaw] = String(timeStr || "06:00").split(":");
+      const h = Number(hRaw);
+      const m = Number(mRaw);
+      if (Number.isInteger(h) && Number.isInteger(m)) {
+        return `${m} ${h} * * *`;
+      }
+      return "0 6 * * *";
+    }
+
+    function collectConfigFromModal() {
       if (!appConfig) return;
       appConfig.device.address = document.getElementById("cfgAddress").value.trim();
       appConfig.schedule.enabled = document.getElementById("cfgSchedEnabled").checked;
-      appConfig.schedule.cron = document.getElementById("cfgCron").value.trim();
+      appConfig.schedule.cron = timeToCron(document.getElementById("cfgSchedTime").value);
       appConfig.web = appConfig.web || {};
       appConfig.web.language = currentLang;
+      const provider = document.getElementById("cfgNotifyProvider").value;
+      appConfig.notifications = appConfig.notifications || {};
+      appConfig.notifications.telegram = {
+        enabled: provider === "telegram",
+        bot_token: document.getElementById("cfgTgToken").value.trim(),
+        chat_id: document.getElementById("cfgTgChatId").value.trim()
+      };
+      appConfig.notifications.bark = {
+        enabled: provider === "bark",
+        server_url: document.getElementById("cfgBarkUrl").value.trim() || "https://api.day.app",
+        device_key: document.getElementById("cfgBarkKey").value.trim()
+      };
+    }
+
+    async function saveConfig() {
+      if (!appConfig) return;
+      collectConfigFromModal();
       const res = await fetch("/api/config", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -665,6 +1068,26 @@
       if (res.ok) {
         appendLog(t().cfgSaved);
         closeSettings();
+      }
+    }
+
+    async function testNotify() {
+      if (!appConfig) return;
+      collectConfigFromModal();
+      const statusEl = document.getElementById("notifyTestStatus");
+      statusEl.textContent = "...";
+      const res = await fetch("/api/notify/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(appConfig)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const summary = Object.entries(data.results || {}).map(([k, v]) => `${k}: ${v}`).join(", ");
+        statusEl.textContent = summary || "ok";
+        appendLog(t().notifySent + JSON.stringify(data.results));
+      } else {
+        statusEl.textContent = `HTTP ${res.status}`;
       }
     }
 
@@ -680,24 +1103,27 @@
       const dispH = h * scale;
       const offsetX = (rect.width - dispW) / 2;
       const offsetY = (rect.height - dispH) / 2;
-      const x = Math.round(((evt.clientX - rect.left - offsetX) / dispW) * w);
-      const y = Math.round(((evt.clientY - rect.top - offsetY) / dispH) * h);
+      const x = Math.round((evt.clientX - rect.left - offsetX) / scale);
+      const y = Math.round((evt.clientY - rect.top - offsetY) / scale);
       return {
         x: Math.max(0, Math.min(w - 1, x)),
         y: Math.max(0, Math.min(h - 1, y))
       };
     }
 
-    videoEl.addEventListener("mousedown", e => { dragStart = toDeviceCoords(e); });
-    videoEl.addEventListener("mouseup", async e => {
-      if (!dragStart) return;
+    videoEl.addEventListener("pointerdown", e => {
+      if (lastRunState.running || streamPaused) return;
+      dragStart = toDeviceCoords(e);
+    });
+    videoEl.addEventListener("pointerup", async e => {
+      if (!dragStart || lastRunState.running || streamPaused) return;
       const end = toDeviceCoords(e);
       const dist = Math.hypot(end.x - dragStart.x, end.y - dragStart.y);
-      if (dist < 20) {
+      if (dist < 12) {
         await fetch("/api/tap", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ x: end.x, y: end.y })
+          body: JSON.stringify(end)
         });
       } else {
         await fetch("/api/swipe", {
@@ -719,7 +1145,16 @@
       if (data.resolution && data.resolution.width) resolution = data.resolution;
       document.getElementById("cfgAddress").value = appConfig.device.address || "";
       document.getElementById("cfgSchedEnabled").checked = Boolean(appConfig.schedule.enabled);
-      document.getElementById("cfgCron").value = appConfig.schedule.cron || "0 6 * * *";
+      document.getElementById("cfgSchedTime").value = cronToTime(appConfig.schedule.cron);
+      const tg = (appConfig.notifications && appConfig.notifications.telegram) || {};
+      const bark = (appConfig.notifications && appConfig.notifications.bark) || {};
+      const provider = tg.enabled ? "telegram" : (bark.enabled ? "bark" : "none");
+      document.getElementById("cfgNotifyProvider").value = provider;
+      document.getElementById("cfgTgToken").value = tg.bot_token || "";
+      document.getElementById("cfgTgChatId").value = tg.chat_id || "";
+      document.getElementById("cfgBarkUrl").value = bark.server_url || "https://api.day.app";
+      document.getElementById("cfgBarkKey").value = bark.device_key || "";
+      onNotifyProviderChange();
       (data.logs || []).forEach(appendLog);
       applyTranslations();
       applyStatus(data);

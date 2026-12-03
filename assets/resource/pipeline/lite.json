@@ -1,8 +1,10 @@
 {
   "Lite_Open": {
-    "recognition": "DirectHit",
+    "recognition": "OCR",
+    "expected": ["出击", "家园", "舰团"],
+    "roi": [750, 260, 520, 450],
     "action": "Click",
-    "target": [60, 155, 10, 10],
+    "target": [50, 140, 10, 10],
     "post_delay": 2500,
     "next": ["Lite_Dismiss_BP_Update", "Lite_Click_Button"]
   },
@@ -17,9 +19,10 @@
     "timeout": 4000
   },
   "Lite_Click_Button": {
-    "recognition": "DirectHit",
+    "recognition": "OCR",
+    "expected": "一键减负",
+    "roi": [10, 620, 200, 90],
     "action": "Click",
-    "target": [90, 665, 10, 10],
     "post_delay": 1500,
     "next": ["Lite_Modal_Ready"]
   },

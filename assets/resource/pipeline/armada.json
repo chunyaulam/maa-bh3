@@ -53,14 +53,23 @@
     "roi": [640, 510, 320, 110],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Armada_Submit_Dismiss", "Armada_Check_Zero", "Armada_Request_New", "Armada_Submit_Tap"]
+    "next": ["Armada_Submit_Dismiss", "Armada_Submit_Dismiss_Pool", "Armada_Check_Zero", "Armada_Request_New", "Armada_Submit_Tap"]
   },
   "Armada_Submit_Dismiss": {
     "recognition": "OCR",
     "expected": "确定",
     "roi": [380, 480, 520, 150],
     "action": "Click",
-    "post_delay": 800,
+    "post_delay": 1000,
+    "next": ["Armada_Check_Zero", "Armada_Request_New", "Armada_Submit_Tap"]
+  },
+  "Armada_Submit_Dismiss_Pool": {
+    "recognition": "OCR",
+    "expected": ["放入舰团奖励池", "获取委托报酬"],
+    "roi": [380, 140, 520, 460],
+    "action": "Click",
+    "target": [200, 350, 10, 10],
+    "post_delay": 1500,
     "next": ["Armada_Check_Zero", "Armada_Request_New", "Armada_Submit_Tap"]
   },
   "Armada_Pool_Tab": {

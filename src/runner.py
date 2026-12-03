@@ -1,5 +1,7 @@
 import argparse
 import io
+import json
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -9,12 +11,16 @@ from typing import Any, Callable
 from PIL import Image
 from maa.controller import AdbController
 from maa.define import MaaAdbInputMethodEnum, MaaAdbScreencapMethodEnum
+from maa.pipeline import JOCR
 from maa.resource import Resource
 from maa.tasker import Tasker
 
 from src.config import PROJECT_ROOT, RESOURCE_PATH, load_config
+from src.notify import format_run_message, send_notifications
 
 LATEST_SCREENSHOT_PATH = PROJECT_ROOT / "latest_screen.png"
+LAST_RUN_PATH = PROJECT_ROOT / ".last_run.json"
+STATS_PATH = PROJECT_ROOT / ".stats.json"
 
 MODULE_ORDER = [
     "startup",
@@ -23,6 +29,7 @@ MODULE_ORDER = [
     "material",
     "armada",
     "claim",
+    "sync",
     "exit",
 ]
 
@@ -32,6 +39,8 @@ class RunState:
     running: bool = False
     current_module: str | None = None
     statuses: dict[str, str] = field(default_factory=dict)
+    last_completed: dict[str, str] = field(default_factory=dict)
+    stats: dict[str, Any] = field(default_factory=dict)
     logs: list[str] = field(default_factory=list)
 
 
@@ -47,6 +56,7 @@ class BH3Runner:
         self.on_log = on_log
         self.on_status = on_status
         self.state = RunState()
+        self._load_last_run()
         self._stop_event = threading.Event()
         self._ctrl_lock = threading.Lock()
         self._latest_jpeg: bytes | None = None
@@ -68,6 +78,141 @@ class BH3Runner:
     def _emit_status(self) -> None:
         if self.on_status:
             self.on_status(self.state)
+
+    def _load_last_run(self) -> None:
+        if LAST_RUN_PATH.exists():
+            try:
+                data = json.loads(LAST_RUN_PATH.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    self.state.last_completed = {str(k): str(v) for k, v in data.items()}
+            except Exception:
+                pass
+        if STATS_PATH.exists():
+            try:
+                data = json.loads(STATS_PATH.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    self.state.stats = data
+            except Exception:
+                pass
+
+    def _save_stats(self) -> None:
+        try:
+            STATS_PATH.write_text(
+                json.dumps(self.state.stats, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+        except Exception:
+            pass
+
+    def _ocr_items(self, img_array: Any, roi: list[int]) -> list[dict[str, Any]]:
+        if self._tasker is None or img_array is None:
+            return []
+        try:
+            job = self._tasker.post_recognition("OCR", JOCR(roi=roi), img_array)
+            job.wait()
+            detail = job.get()
+            if detail and detail.nodes:
+                reco = detail.nodes[0].recognition
+                if reco and reco.raw_detail:
+                    return reco.raw_detail.get("all", []) or []
+        except Exception:
+            pass
+        return []
+
+    def _extract_stats(self, img_array: Any) -> None:
+        if self._tasker is None or img_array is None:
+            return
+        now = int(time.time())
+        changed = False
+
+        bridge_items = self._ocr_items(img_array, [750, 260, 520, 450])
+        bridge_texts = " ".join(str(x.get("text", "")) for x in bridge_items)
+        if "出击" in bridge_texts and "家园" in bridge_texts:
+            top_items = self._ocr_items(img_array, [450, 0, 820, 55])
+            for item in top_items:
+                txt = str(item.get("text", "")).strip()
+                box = item.get("box") or [0, 0, 0, 0]
+                x = box[0]
+                m_stam = re.search(r"(\d+)\s*/\s*(\d+)", txt)
+                if m_stam and 450 <= x <= 760:
+                    self.state.stats["stamina"] = {
+                        "value": m_stam.group(1),
+                        "max": m_stam.group(2),
+                        "updated_at": now,
+                    }
+                    changed = True
+                elif 740 <= x <= 970:
+                    digits = re.sub(r"\D", "", txt)
+                    if len(digits) >= 4:
+                        self.state.stats["coins"] = {"value": digits, "updated_at": now}
+                        changed = True
+                elif x >= 970:
+                    digits = re.sub(r"\D", "", txt)
+                    if digits:
+                        self.state.stats["crystals"] = {"value": digits, "updated_at": now}
+                        changed = True
+
+        task_items = self._ocr_items(img_array, [160, 85, 720, 620])
+        task_texts = " ".join(str(x.get("text", "")) for x in task_items)
+        if "历练值" in task_texts or "本周限制" in task_texts:
+            for item in task_items:
+                txt = str(item.get("text", "")).strip()
+                box = item.get("box") or [0, 0, 0, 0]
+                x, y = box[0], box[1]
+                if y < 155 and x < 300:
+                    m_lv = re.search(r"(\d+)级", txt)
+                    if m_lv:
+                        cur = self.state.stats.get("bp_level", {})
+                        self.state.stats["bp_level"] = {
+                            "value": m_lv.group(1),
+                            "max": cur.get("max", ""),
+                            "updated_at": now,
+                        }
+                        changed = True
+                if y < 155 and 250 <= x <= 480:
+                    m_bpx = re.search(r"(\d+)\s*/\s*(\d+)", txt)
+                    if m_bpx:
+                        cur = self.state.stats.get("bp_level", {})
+                        self.state.stats["bp_level"] = {
+                            "value": cur.get("value", ""),
+                            "max": m_bpx.group(2),
+                            "updated_at": now,
+                        }
+                        changed = True
+                if y < 155 and x >= 560:
+                    m_wbp = re.search(r"(\d+)\s*/\s*(\d+)", txt)
+                    if m_wbp:
+                        self.state.stats["weekly_bp"] = {
+                            "value": m_wbp.group(1),
+                            "max": m_wbp.group(2),
+                            "updated_at": now,
+                        }
+                        changed = True
+            act_items = self._ocr_items(img_array, [170, 615, 130, 65])
+            for item in act_items:
+                txt = str(item.get("text", "")).strip()
+                digits = re.sub(r"\D", "", txt)
+                if digits and int(digits) <= 900:
+                    self.state.stats["daily_activity"] = {
+                        "value": digits,
+                        "max": "600",
+                        "updated_at": now,
+                    }
+                    changed = True
+                    break
+
+        if changed:
+            self._save_stats()
+            self._emit_status()
+
+    def _save_last_run(self) -> None:
+        try:
+            LAST_RUN_PATH.write_text(
+                json.dumps(self.state.last_completed, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+        except Exception:
+            pass
 
     def reload_config(self) -> None:
         self.cfg = load_config()
@@ -177,6 +322,7 @@ class BH3Runner:
         if not cap.succeeded:
             return None
         self._update_cached_jpeg(self._controller.cached_image, save_path=save_path)
+        self._extract_stats(self._controller.cached_image)
         return save_path
 
     def run_entry(self, entry: str, override: dict[str, Any] | None = None) -> bool:
@@ -211,7 +357,9 @@ class BH3Runner:
         if module == "armada":
             return self.run_entry("Armada_Start")
         if module == "claim":
-            return self.run_entry("Claim_Start")
+            return self._run_claim()
+        if module == "sync":
+            return self.sync_stats(manage_app=False)
         if module == "exit":
             self.log(f"Stopping app {pkg}...")
             job = self._controller.post_stop_app(pkg)
@@ -248,6 +396,43 @@ class BH3Runner:
         self.run_entry("Home_Return_Bridge")
         return ok
 
+    def _run_claim(self) -> bool:
+        daily = self.cfg.get("tasks", {}).get("daily", {})
+        ok = True
+        if daily.get("claim_rewards", True):
+            ok = self.run_entry("Claim_Open_Tasks")
+            if ok and not self._stop_event.is_set():
+                ok = self.run_entry("Claim_Tasks_Flow")
+            if not ok and not self._stop_event.is_set():
+                self.log("Recovering to bridge via Common_Ensure_Bridge...")
+                self.run_entry("Common_Ensure_Bridge")
+        if daily.get("claim_mail", True) and not self._stop_event.is_set():
+            ok = self.run_entry("Claim_Mail_Start") and ok
+        return ok
+
+    def sync_stats(self, manage_app: bool = False) -> bool:
+        """Sync account stats from Bridge and Tasks screens.
+
+        When manage_app is True, launches BH3 first and force-stops it afterward.
+        """
+        self.connect()
+        assert self._controller is not None
+        pkg = self.cfg["device"]["package_name"]
+        try:
+            if manage_app:
+                if not self.run_entry("Start_BH3"):
+                    return False
+            ok = self.run_entry("Common_Ensure_Bridge")
+            if ok:
+                ok = self.run_entry("Sync_Open_Tasks")
+                self.run_entry("Common_Ensure_Bridge")
+            return ok
+        finally:
+            if manage_app:
+                self.log(f"Stopping app {pkg}...")
+                job = self._controller.post_stop_app(pkg)
+                job.wait()
+
     def run_all(self, modules: list[str] | None = None) -> dict[str, str]:
         self._stop_event.clear()
         self.cfg = load_config()
@@ -256,6 +441,7 @@ class BH3Runner:
         self.state.statuses = {m: "pending" for m in targets}
         self._emit_status()
 
+        run_error: str | None = None
         try:
             self.connect()
             for mod in targets:
@@ -267,14 +453,24 @@ class BH3Runner:
                 self._emit_status()
                 ok = self.run_module(mod)
                 self.state.statuses[mod] = "done" if ok else "failed"
+                if ok:
+                    self.state.last_completed[mod] = time.strftime("%Y-%m-%d %H:%M:%S")
+                    self._save_last_run()
                 if not ok and mod not in ("startup", "exit") and not self._stop_event.is_set():
                     self.log("Recovering to bridge via Common_Ensure_Bridge...")
                     self.run_entry("Common_Ensure_Bridge")
                 self._emit_status()
+        except Exception as exc:
+            run_error = str(exc)
+            self.log(f"Run error: {run_error}")
         finally:
             self.state.current_module = None
             self.state.running = False
             self._emit_status()
+            if not self._stop_event.is_set():
+                lang = str(self.cfg.get("web", {}).get("language", "zh-TW"))
+                title, body = format_run_message(self.state.statuses, error=run_error, lang=lang)
+                send_notifications(self.cfg, title, body, on_log=self.log)
         return self.state.statuses
 
 
@@ -287,7 +483,7 @@ def main() -> None:
 
     runner = BH3Runner()
     if args.module:
-        ok = runner.run_module(args.module)
+        ok = runner.sync_stats(manage_app=True) if args.module == "sync" else runner.run_module(args.module)
         raise SystemExit(0 if ok else 1)
     if args.modules:
         res = runner.run_all(args.modules)

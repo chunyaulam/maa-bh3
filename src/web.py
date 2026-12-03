@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from src.config import PROJECT_ROOT, load_config, save_config
+from src.notify import get_notify_strings, send_notifications
 from src.runner import BH3Runner, MODULE_ORDER
 from src.stream import ScrcpyStreamer
 
@@ -50,6 +51,8 @@ def _on_status(state: Any) -> None:
             "running": state.running,
             "current_module": state.current_module,
             "statuses": state.statuses,
+            "last_completed": state.last_completed,
+            "stats": state.stats,
             "stream_paused": _stream_paused,
             "stream_fps": _stream_fps,
         },
@@ -85,8 +88,10 @@ def _enabled_modules_from_config(cfg: dict[str, Any]) -> list[str]:
         mods.append("material")
     if daily.get("armada_commissions", True) or daily.get("armada_pool", True):
         mods.append("armada")
-    if daily.get("claim_rewards", True):
+    if daily.get("claim_rewards", True) or daily.get("claim_mail", True):
         mods.append("claim")
+    if daily.get("sync_stats", True):
+        mods.append("sync")
     if daily.get("exit_game", True):
         mods.append("exit")
     return mods
@@ -170,6 +175,8 @@ def get_status() -> JSONResponse:
             "running": runner.state.running,
             "current_module": runner.state.current_module,
             "statuses": runner.state.statuses,
+            "last_completed": runner.state.last_completed,
+            "stats": runner.state.stats,
             "logs": runner.state.logs[-100:],
             "stream_paused": _stream_paused,
             "stream_fps": _stream_fps,
@@ -350,6 +357,14 @@ def stop_run() -> JSONResponse:
     return JSONResponse({"stopped": True})
 
 
+@app.post("/api/sync")
+async def sync_stats() -> JSONResponse:
+    if runner.state.running:
+        raise HTTPException(status_code=409, detail="Cannot sync while tasks are running")
+    ok = await asyncio.to_thread(runner.sync_stats, True)
+    return JSONResponse({"ok": ok, "stats": runner.state.stats})
+
+
 @app.post("/api/config")
 def update_config(new_cfg: dict[str, Any]) -> JSONResponse:
     if runner.state.running:
@@ -360,6 +375,20 @@ def update_config(new_cfg: dict[str, Any]) -> JSONResponse:
     streamer.update_target(dev.get("adb_path", "adb"), dev.get("address", ""))
     _apply_schedule(new_cfg)
     return JSONResponse({"saved": True, "config": new_cfg})
+
+
+@app.post("/api/notify/test")
+async def test_notification(cfg_override: dict[str, Any] | None = None) -> JSONResponse:
+    cfg = cfg_override or load_config()
+    tr = get_notify_strings(cfg)
+    results = await asyncio.to_thread(
+        send_notifications,
+        cfg,
+        tr["test_title"],
+        tr["test_body"],
+        runner.log,
+    )
+    return JSONResponse({"results": results})
 
 
 @app.post("/api/language")

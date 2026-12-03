@@ -3,8 +3,10 @@
     "recognition": "DirectHit",
     "action": "DoNothing",
     "next": [
-      "Common_On_Bridge",
       "Common_Dismiss_Download",
+      "Common_Click_Claim",
+      "Common_Click_Confirm",
+      "Common_On_Bridge",
       "Common_Click_MainMenu",
       "Common_Click_Back",
       "Common_Key_Back"
@@ -24,6 +26,22 @@
     "action": "Click",
     "target": [390, 420, 10, 10],
     "post_delay": 1500,
+    "next": ["Common_Ensure_Bridge"]
+  },
+  "Common_Click_Claim": {
+    "recognition": "OCR",
+    "expected": "领取",
+    "roi": [450, 580, 500, 120],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Common_Ensure_Bridge"]
+  },
+  "Common_Click_Confirm": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [400, 420, 480, 220],
+    "action": "Click",
+    "post_delay": 1000,
     "next": ["Common_Ensure_Bridge"]
   },
   "Common_Click_MainMenu": {

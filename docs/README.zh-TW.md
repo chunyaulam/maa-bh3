@@ -1,10 +1,10 @@
 # maa-bh3
 
-[English](README.md) | 繁體中文 | [简体中文](README.zh-CN.md)
+[English](../README.md) | 繁體中文 | [简体中文](README.zh-CN.md)
 
 基於 **MaaFramework (Python SDK)**、**scrcpy-server** 與 **FastAPI** 的《崩壞3》（國服，`com.miHoYo.enterprise.NGHSoD`）非戰鬥日常與每週任務自動化工具，專為 `redroid` Android 容器設計（支援 `linux/arm64` 及 `linux/amd64`）。
 
-![maa-bh3 Web 控制台](docs/dashboard.png)
+![maa-bh3 Web 控制台](dashboard.png)
 
 ---
 
@@ -18,10 +18,12 @@
 | **Pipeline** | `home`（金幣與打工） | ✅ 已完成 | 家園金幣採集、領取打工獎勵並一鍵打工（已實機驗證） |
 | **Pipeline** | `material` | ✅ 已完成 | 材料活動一鍵減負（已實機驗證） |
 | **Pipeline** | `armada` | ✅ 已完成 | 自動申請並循環提交 `8/8` 次委託回收 ＋ 領取艦團獎池（已實機驗證） |
-| **Pipeline** | `claim` 與 `exit` | ✅ 已完成 | 領取作戰任務、`600` 活躍度寶箱、先鋒憑證獎勵並 `force-stop` 退出（已實機驗證） |
-| **Pipeline** | `lite` 與 `home`（遠征） | 🚧 進行中 | 已實作（模擬作戰室、每週答題、萬象虛境 `×5`、遠征＋體力藥水補充）並加入 `Common_Ensure_Bridge` 復原；待 0% → 100% 冷啟動實測 |
-| **測試** | 0% → 100% 冷啟動實測 | ⬜ 未完成 | 待每日 04:00 刷新後進行完整全自動實機驗證 |
-| **Web UI** | FastAPI Dashboard 與排程 | ✅ 已完成 | 模組勾選與 Start/Stop、SSE 即時日誌、設定 Modal（伺服器記憶 `zh-TW`/`zh-CN`/`en`、裝置位址、預設每日 `0 6 * * *` 排程）、手機響應式排版 |
+| **Pipeline** | `claim` 與 `exit` | ✅ 已完成 | 領取作戰任務、`600` 活躍度寶箱、先鋒憑證獎勵、郵件一鍵領取並 `force-stop` 退出（已實機驗證） |
+| **Pipeline** | `lite` 與 `home`（遠征） | ✅ 已完成 | 模擬作戰室、每週答題、萬象虛境 `×5`、遠征＋體力藥水補充，並含 `Common_Ensure_Bridge` 復原（已實機驗證） |
+| **Pipeline** | `sync` | ✅ 已完成 | 雙模式帳號數據 OCR 同步（流程內 `sync` ＋ 獨立 `--module sync` / 網頁「同步」按鈕） |
+| **測試** | 0% → 100% 冷啟動實測 | 🚧 進行中 | 已完成首次冷啟動實測，待多次穩定性重測與 Docker 容器內實測驗證 |
+| **Web UI** | Pico CSS v2 與數據面板 | ✅ 已完成 | 本地離線 `Pico CSS v2` 深色介面、帳號數據卡片、模組最近完成時間、Start/Stop、SSE 即時日誌 |
+| **Web UI** | 設定與推送通知 | ✅ 已完成 | `<dialog>` 設定視窗（`English`/`繁體中文`/`简体中文` 分段切換、位址、預設每日定時選擇器、Telegram/Bark 推送與遮罩複製／測試推送） |
 | **Web UI** | 網頁畫面串流與遙控 | ✅ 已完成 | 內置 `scrcpy-server 4.0` + `PyAV` MJPEG 串流（含 FPS 顯示、暫停／繼續開關）、網頁點擊／滑動遙控、Android 返回／主畫面／多工圖示鍵 |
 | **部署** | Docker 多架構支援 | ✅ 已完成 | `Dockerfile` 與 `docker-compose.yml`（支援 `linux/arm64` 及 `linux/amd64`），已於 RK3588 (`aarch64`) 實測通過 |
 
@@ -34,8 +36,10 @@
 - **家園**：金幣採集、領取打工獎勵並一鍵打工、領取遠征獎勵並沿用上次設定一鍵遠征（體力不足時自動使用體力藥水補充），同時完成「劇情關卡 `3/3`」。
 - **材料活動**：執行日常「一鍵減負」。
 - **艦團**：自動申請新委託、循環提交全部 `8/8` 次委託回收，並領取艦團獎池。
-- **結算領獎與退出**：一鍵領取作戰任務、每日 `600` 活躍度寶箱、已解鎖的先鋒憑證作戰獎勵，完成後自動關閉遊戲進程。
-- **Web 控制台**：內置 `scrcpy-server` 即時串流與 FPS 顯示、暫停／繼續開關、網頁點擊／滑動與 Android 導航鍵遙控、即時日誌及定時排程。
+- **結算領獎與退出**：一鍵領取作戰任務、每日 `600` 活躍度寶箱、已解鎖的先鋒憑證作戰獎勵及郵件附件，完成後自動關閉遊戲進程。
+- **帳號數據與同步 (`sync`)**：執行期間自動透過 OCR 擷取體力、水晶、金幣、每日歷練、憑證等級與本週憑證，亦可透過獨立 `sync` 模式（`--module sync` / 網頁「同步」按鈕）隨時刷新。
+- **Telegram / Bark 推送通知**：任務完成或失敗時自動發送對應語言通知與 Emoji 狀態明細（`✅`/`❌`），可於設定視窗切換方式、遮罩／複製金鑰及測試推送。
+- **離線 Pico CSS v2 Web 控制台**：內置 `scrcpy-server` 即時串流（暫停時黑畫面）與 FPS 顯示、網頁點擊／滑動與 Android 導航鍵遙控、模組最近完成時間、SSE 即時日誌及每日時間選擇器排程。
 
 ---
 
@@ -47,16 +51,20 @@ maa-bh3/
 │   ├── scrcpy-server           # scrcpy-server v4.0，用於推送至 redroid 進行即時串流
 │   └── resource/
 │       ├── model/ocr/          # ppocr_v4 中文 OCR 模型 (det.onnx, rec.onnx, keys.txt)
-│       └── pipeline/           # MaaFramework JSON 任務流程 (common, startup, lite, home, material, armada, claim)
+│       └── pipeline/           # MaaFramework JSON 任務流程 (common, startup, lite, home, material, armada, claim, sync)
 ├── docs/
-│   └── dashboard.png           # Web 控制台截圖
+│   ├── dashboard.png           # Web 控制台截圖
+│   ├── README.zh-TW.md         # 繁體中文說明文件
+│   └── README.zh-CN.md         # 簡體中文說明文件
 ├── src/
 │   ├── config.py               # YAML 設定檔讀寫
-│   ├── runner.py               # MaaFramework Tasker 與 AdbController 封裝
+│   ├── notify.py               # Telegram 與 Bark 推送通知（多語言 + Emoji 狀態）
+│   ├── runner.py               # MaaFramework Tasker、AdbController、數據 OCR 與持久化
 │   ├── stream.py               # scrcpy-server (H.264) + PyAV -> MJPEG 即時串流
 │   └── web.py                  # FastAPI 控制台、SSE 日誌／狀態、MJPEG 串流與 APScheduler 排程
 ├── static/
-│   └── index.html              # 單頁 Web Dashboard（支援繁／簡／英切換）
+│   ├── vendor/pico.min.css     # 本地離線 Pico CSS v2
+│   └── index.html              # 單頁 Web Dashboard（支援英／繁／簡切換）
 ├── config.yaml.example         # 設定檔範本
 ├── Dockerfile                  # 多架構 Docker 映像檔（Debian Bookworm + uv + adb）
 ├── docker-compose.yml          # Docker Compose 服務設定（Port 18333, TZ=Asia/Hong_Kong）
@@ -142,5 +150,5 @@ uv run python -m src.runner --modules lite home armada claim
 
 ## 授權與免責聲明
 
-- 本專案採用 [MIT License](LICENSE) 授權。（`assets/scrcpy-server` 採用 Genymobile 之 Apache-2.0 授權。）
+- 本專案採用 [MIT License](../LICENSE) 授權。（`assets/scrcpy-server` 採用 Genymobile 之 Apache-2.0 授權。）
 - **免責聲明**：本工具僅供個人學習與研究用途，《崩壞3》相關商標與遊戲內容版權均歸米哈遊（miHoYo / HoYoverse）所有。
