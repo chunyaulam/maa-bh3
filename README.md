@@ -20,11 +20,11 @@ Honkai Impact 3rd (CN server, `com.miHoYo.enterprise.NGHSoD`) non-combat daily &
 | **Pipeline** | `armada` | ✅ Done | Auto-request & submit `8/8` Recycling Commissions + claim Armada Pool (verified) |
 | **Pipeline** | `claim` & `exit` | ✅ Done | Claim BP tasks, `600` activity chests, unlocked Pioneer BP rewards, one-click Mail rewards, `force-stop` exit (verified) |
 | **Pipeline** | `lite` & `home` (Expedition) | ✅ Done | `Sim Battle`, `Weekly Quiz`, `Universal Mirage ×5`, `Expedition + Stamina Refill` with `Common_Ensure_Bridge` recovery (verified) |
-| **Pipeline** | `sync` | ✅ Done | Dual-mode account stats OCR sync (in-pipeline `sync` + standalone `--module sync` / UI Sync button) |
+| **Pipeline** | `sync` | ✅ Done | Dual-mode account stats OCR sync (in-pipeline `sync` + standalone `--module sync` / UI Sync button; auto-selects Combat Tasks tab for Daily Activity & BP XP) |
 | **Testing** | 0% → 100% Cold-Start Run | 🚧 In Progress | Initial cold-start pass verified; pending additional repeated runs and Docker container verification |
-| **Web UI** | Pico CSS v2 & Account Stats | ✅ Done | Offline `Pico CSS v2` dark theme, Account Stats panel, Module checklist with last-completed timestamps, Start/Stop, SSE live logs |
-| **Web UI** | Settings & Notifications | ✅ Done | `<dialog>` Settings (`en`/`zh-TW`/`zh-CN` segmented switcher, device address, daily time picker enabled by default, Telegram/Bark push with masked secrets & Test Push) |
-| **Web UI** | Live Screen & Remote Control | ✅ Done | Built-in `scrcpy-server 4.0` + `PyAV` MJPEG live stream (with FPS counter, pause/resume toggle), web tap/swipe control, Android Back/Home/Recents icon keys |
+| **Web UI** | Pico CSS v2 & Account Stats | ✅ Done | Offline `Pico CSS v2` dark theme, Account Stats panel (with BP XP & Daily Activity bars), Module checklist with relative completion time, Start/Stop, SSE live logs |
+| **Web UI** | Settings, Auth & Notifications | ✅ Done | Top-right language dropdown (`English`/`繁體中文`/`简体中文`), `<dialog>` Settings (device address, daily time picker, Telegram/Bark push with server-masked secrets & Test Push), optional `web.auth_token` & Pydantic validation |
+| **Web UI** | Live Screen & Remote Control | ✅ Done | Built-in `scrcpy-server 4.0` + `PyAV` MJPEG live stream (paused by default; auto-resumes during runs and stays open on failure), web tap/swipe control, Android Back/Home/Recents icon keys |
 | **Deploy** | Docker Multi-Arch | ✅ Done | `Dockerfile` & `docker-compose.yml` (`linux/arm64` & `linux/amd64`), verified on RK3588 (`aarch64`) |
 
 ---
@@ -37,9 +37,9 @@ Honkai Impact 3rd (CN server, `com.miHoYo.enterprise.NGHSoD`) non-combat daily &
 - **Material Events (材料活动)**: Runs daily LITE sweep.
 - **Armada (舰团)**: Requests new commissions if needed, submits all `8/8` Recycling Commissions, and claims the Armada Pool.
 - **Reward Claim & Exit**: Claims all completed Battle Pass tasks, daily `600` activity chests, unlocked Pioneer BP rewards, and one-click Mail rewards, then force-stops the game.
-- **Account Stats & Sync (`sync`)**: Automatically extracts Stamina, Crystals, Coins, Daily Activity, BP Level, and Weekly BP via OCR during runs, or on-demand via the standalone `sync` mode (`--module sync` / Web UI Sync button).
-- **Telegram / Bark Notifications**: Sends localized completion and failure summaries with emoji module statuses (`✅`/`❌`), configurable and testable from the Settings dialog.
-- **Offline Pico CSS v2 Web Dashboard**: Real-time `scrcpy-server` live screen stream (black screen when paused), FPS counter, interactive click/swipe & Android navigation buttons, last-completed timestamps per module, SSE live logs, and daily time-picker scheduling.
+- **Account Stats & Sync (`sync`)**: Automatically extracts Stamina, Crystals, Coins, Daily Activity, BP Level/XP, and Weekly BP via OCR during runs, or on-demand via the standalone `sync` mode (`--module sync` / Web UI Sync button).
+- **Telegram / Bark Notifications**: Sends localized completion and failure summaries with emoji module statuses (`✅`/`❌`), configurable (with server-side secret masking) and testable from the Settings dialog.
+- **Offline Pico CSS v2 Web Dashboard**: Top-right language dropdown (`English` / `繁體中文` / `简体中文`), `scrcpy-server` live screen stream (paused by default; auto-streams during tasks and stays open on failure), FPS counter, interactive click/swipe & Android navigation buttons, relative last-completed times per module, SSE live logs, optional `web.auth_token`, and daily time-picker scheduling.
 
 ---
 
@@ -65,6 +65,7 @@ maa-bh3/
 ├── static/
 │   ├── vendor/pico.min.css     # Local offline Pico CSS v2
 │   └── index.html              # Single-page Web Dashboard UI (en / zh-TW / zh-CN)
+├── tests/                      # Offline unit tests (unittest)
 ├── config.yaml.example         # Sample configuration file
 ├── Dockerfile                  # Multi-arch Docker image (Debian Bookworm + uv + adb)
 ├── docker-compose.yml          # Docker Compose service (port 18333, TZ=Asia/Hong_Kong)
@@ -124,7 +125,7 @@ uv run python -m src.runner --module startup
 uv run python -m src.runner --modules lite home armada claim
 ```
 
-Available modules: `startup`, `lite`, `home`, `material`, `armada`, `claim`, `exit`.
+Available modules: `startup`, `lite`, `home`, `material`, `armada`, `claim`, `sync`, `exit`.
 
 ### 6. Docker Deployment (`linux/arm64` & `linux/amd64`)
 1. Make sure `config.yaml` exists and sets `device.adb_path: "adb"` and `web.host: "0.0.0.0"`:
@@ -135,7 +136,7 @@ Available modules: `startup`, `lite`, `home`, `material`, `armada`, `claim`, `ex
    ```bash
    docker compose up -d --build
    ```
-   Open `http://<HOST_IP>:18333` in your browser. (`TZ` in `docker-compose.yml` defaults to `Asia/Hong_Kong` for the `0 6 * * *` daily schedule.)
+   Open `http://<HOST_IP>:18333` in your browser. (`TZ` in `docker-compose.yml` defaults to `Asia/Hong_Kong` for the `0 6 * * *` daily schedule, and `./data:/app/data` persists runtime stats & last-run timestamps.)
 
 ---
 

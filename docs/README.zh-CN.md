@@ -20,11 +20,11 @@
 | **Pipeline** | `armada` | ✅ 已完成 | 自动申请并循环提交 `8/8` 次委托回收 ＋ 领取舰团奖池（已实机验证） |
 | **Pipeline** | `claim` 与 `exit` | ✅ 已完成 | 领取作战任务、`600` 活跃度宝箱、先锋凭证奖励、邮件一键领取并 `force-stop` 退出（已实机验证） |
 | **Pipeline** | `lite` 与 `home`（远征） | ✅ 已完成 | 模拟作战室、每周答题、万象虚境 `×5`、远征＋体力药水补充，并含 `Common_Ensure_Bridge` 恢复（已实机验证） |
-| **Pipeline** | `sync` | ✅ 已完成 | 双模式账号数据 OCR 同步（流程内 `sync` ＋ 独立 `--module sync` / 网页“同步”按钮） |
+| **Pipeline** | `sync` | ✅ 已完成 | 双模式账号数据 OCR 同步（流程内 `sync` ＋ 独立 `--module sync` / 网页“同步”按钮，自动切换作战任务分页读取每日历练与凭证经验） |
 | **测试** | 0% → 100% 冷启动实测 | 🚧 进行中 | 已完成首次冷启动实测，待多次稳定性重测与 Docker 容器内实测验证 |
-| **Web UI** | Pico CSS v2 与数据面板 | ✅ 已完成 | 本地离线 `Pico CSS v2` 深色界面、账号数据卡片、模块最近完成时间、Start/Stop、SSE 实时日志 |
-| **Web UI** | 设置与推送通知 | ✅ 已完成 | `<dialog>` 设置弹窗（`English`/`繁體中文`/`简体中文` 分段切换、地址、默认每日定时选择器、Telegram/Bark 推送与遮罩复制／测试推送） |
-| **Web UI** | 网页画面串流与遥控 | ✅ 已完成 | 内置 `scrcpy-server 4.0` + `PyAV` MJPEG 串流（含 FPS 显示、暂停／继续开关）、网页点击／滑动遥控、Android 返回／主画面／多任务图标键 |
+| **Web UI** | Pico CSS v2 与数据面板 | ✅ 已完成 | 本地离线 `Pico CSS v2` 深色界面、账号数据面板（含凭证经验与每日历练进度条）、模块相对完成时间、Start/Stop、SSE 实时日志 |
+| **Web UI** | 设置、认证与推送通知 | ✅ 已完成 | 右上角语言下拉菜单（`English`/`繁體中文`/`简体中文`）、`<dialog>` 设置弹窗（地址、每日定时选择器、Telegram/Bark 推送与后端密钥遮罩／测试推送）、可选 `web.auth_token` 认证与 Pydantic 校验 |
+| **Web UI** | 网页画面串流与遥控 | ✅ 已完成 | 内置 `scrcpy-server 4.0` + `PyAV` MJPEG 串流（默认暂停，任务运行中自动开启、失败时保留画面）、网页点击／滑动遥控、Android 返回／主画面／多任务图标键 |
 | **部署** | Docker 多架构支持 | ✅ 已完成 | `Dockerfile` 与 `docker-compose.yml`（支持 `linux/arm64` 及 `linux/amd64`），已于 RK3588 (`aarch64`) 实测通过 |
 
 ---
@@ -37,9 +37,9 @@
 - **材料活动**：执行日常“一键减负”。
 - **舰团**：自动申请新委托、循环提交全部 `8/8` 次委托回收，并领取舰团奖池。
 - **结算领奖与退出**：一键领取作战任务、每日 `600` 活跃度宝箱、已解锁的先锋凭证作战奖励及邮件附件，完成后自动关闭游戏进程。
-- **账号数据与同步 (`sync`)**：执行期间自动通过 OCR 抓取体力、水晶、金币、每日历练、凭证等级与本周凭证，也可通过独立 `sync` 模式（`--module sync` / 网页“同步”按钮）随时刷新。
-- **Telegram / Bark 推送通知**：任务完成或失败时自动发送对应语言通知与 Emoji 状态明细（`✅`/`❌`），可在设置弹窗切换方式、遮罩／复制密钥及测试推送。
-- **离线 Pico CSS v2 Web 控制台**：内置 `scrcpy-server` 实时串流（暂停时黑画面）与 FPS 显示、网页点击／滑动与 Android 导航键遥控、模块最近完成时间、SSE 实时日志及每日时间选择器排程。
+- **账号数据与同步 (`sync`)**：执行期间自动通过 OCR 抓取体力、水晶、金币、每日历练、凭证等级／经验与本周凭证，也可通过独立 `sync` 模式（`--module sync` / 网页“同步”按钮）随时刷新。
+- **Telegram / Bark 推送通知**：任务完成或失败时自动发送对应语言通知与 Emoji 状态明细（`✅`/`❌`），可在设置弹窗切换方式、测试推送（后端自动遮罩密钥）。
+- **离线 Pico CSS v2 Web 控制台**：右上角语言下拉菜单（`English` / `繁體中文` / `简体中文`）、内置 `scrcpy-server` 实时串流（默认暂停，任务运行时自动串流、失败时保留画面）与 FPS 显示、网页点击／滑动与 Android 导航键遥控、模块相对完成时间、SSE 实时日志、可选 `web.auth_token` 认证及每日时间选择器排程。
 
 ---
 
@@ -65,6 +65,7 @@ maa-bh3/
 ├── static/
 │   ├── vendor/pico.min.css     # 本地离线 Pico CSS v2
 │   └── index.html              # 单页 Web Dashboard（支持英／繁／简切换）
+├── tests/                      # 离线单元测试（unittest）
 ├── config.yaml.example         # 配置文件模板
 ├── Dockerfile                  # 多架构 Docker 镜像（Debian Bookworm + uv + adb）
 ├── docker-compose.yml          # Docker Compose 服务配置（Port 18333, TZ=Asia/Hong_Kong）
@@ -124,7 +125,7 @@ uv run python -m src.runner --module startup
 uv run python -m src.runner --modules lite home armada claim
 ```
 
-可用模块：`startup`、`lite`、`home`、`material`、`armada`、`claim`、`exit`。
+可用模块：`startup`、`lite`、`home`、`material`、`armada`、`claim`、`sync`、`exit`。
 
 ### 6. Docker 部署（支持 `linux/arm64` 与 `linux/amd64`）
 1. 确保已创建 `config.yaml`，并设置 `device.adb_path: "adb"` 及 `web.host: "0.0.0.0"`：
@@ -135,7 +136,7 @@ uv run python -m src.runner --modules lite home armada claim
    ```bash
    docker compose up -d --build
    ```
-   在浏览器打开 `http://<HOST_IP>:18333` 即可使用。（`docker-compose.yml` 默认 `TZ=Asia/Hong_Kong`，配合每日 `0 6 * * *` 排程。）
+   在浏览器打开 `http://<HOST_IP>:18333` 即可使用。（`docker-compose.yml` 默认 `TZ=Asia/Hong_Kong`，配合每日 `0 6 * * *` 排程，并挂载 `./data:/app/data` 持久化状态与数据。）
 
 ---
 
