@@ -15,8 +15,8 @@
   },
   "Common_On_Bridge": {
     "recognition": "OCR",
-    "expected": ["出击", "家园", "舰团"],
-    "roi": [750, 260, 520, 450],
+    "expected": ["家园", "舰团"],
+    "roi": [740, 630, 440, 90],
     "action": "DoNothing"
   },
   "Common_Dismiss_Download": {

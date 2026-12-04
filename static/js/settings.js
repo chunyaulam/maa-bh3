@@ -5,6 +5,7 @@ export function defaultSettingsForm() {
     address: "",
     schedEnabled: true,
     schedTime: "06:00",
+    liteMondayOnly: true,
     notifyProvider: "none",
     tgToken: "",
     tgChatId: "",
@@ -20,6 +21,7 @@ export function formFromConfig(cfg) {
     address: cfg?.device?.address || "",
     schedEnabled: Boolean(cfg?.schedule?.enabled),
     schedTime: cronToTime(cfg?.schedule?.cron),
+    liteMondayOnly: cfg?.tasks?.weekly?.lite_monday_only !== false,
     notifyProvider: tg.enabled ? "telegram" : bark.enabled ? "bark" : "none",
     tgToken: tg.bot_token || "",
     tgChatId: tg.chat_id || "",
@@ -33,6 +35,9 @@ export function applyFormToConfig(cfg, form, lang) {
   cfg.device.address = form.address.trim();
   cfg.schedule.enabled = Boolean(form.schedEnabled);
   cfg.schedule.cron = timeToCron(form.schedTime);
+  cfg.tasks = cfg.tasks || {};
+  cfg.tasks.weekly = cfg.tasks.weekly || {};
+  cfg.tasks.weekly.lite_monday_only = Boolean(form.liteMondayOnly);
   cfg.web = cfg.web || {};
   cfg.web.language = lang;
   cfg.notifications = {

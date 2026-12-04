@@ -38,19 +38,24 @@ def run_home_module(runner: "BH3Runner") -> bool:
 
 
 def run_claim_module(runner: "BH3Runner") -> bool:
-    """Claim daily task rewards, chests, BP rewards, and mail."""
+    """Claim daily task rewards, activity chests, and BP rewards."""
     daily = runner.cfg.get("tasks", {}).get("daily", {})
-    ok = True
-    if daily.get("claim_rewards", True):
-        ok = runner.run_entry("Claim_Open_Tasks")
-        if ok and not runner.is_stop_requested():
-            ok = runner.run_entry("Claim_Tasks_Flow")
-        if not ok and not runner.is_stop_requested():
-            runner.log("Recovering to bridge via Common_Ensure_Bridge...")
-            runner.run_entry("Common_Ensure_Bridge")
-    if daily.get("claim_mail", True) and not runner.is_stop_requested():
-        ok = runner.run_entry("Claim_Mail_Start") and ok
+    if not daily.get("claim_rewards", True):
+        return True
+    ok = runner.run_entry("Claim_Open_Tasks")
+    if ok and not runner.is_stop_requested():
+        ok = runner.run_entry("Claim_Tasks_Flow")
+    if not ok and not runner.is_stop_requested():
+        runner.log("Recovering to bridge via Common_Ensure_Bridge...")
+        runner.run_entry("Common_Ensure_Bridge")
     return ok
+
+
+def run_mail_module(runner: "BH3Runner") -> bool:
+    """Claim all pending in-game mail from Bridge and return to Bridge."""
+    if not runner.cfg.get("tasks", {}).get("daily", {}).get("claim_mail", True):
+        return True
+    return runner.run_entry("Claim_Mail_Start")
 
 
 def run_sync_sequence(runner: "BH3Runner") -> bool:
@@ -68,11 +73,12 @@ def execute_module(runner: "BH3Runner", module: str) -> bool:
     runner.connect()
     handlers: dict[str, Callable[[], bool]] = {
         "startup": lambda: runner.run_entry("Start_BH3"),
-        "lite": lambda: run_lite_module(runner),
-        "home": lambda: run_home_module(runner),
         "material": lambda: runner.run_entry("Material_Start"),
+        "home": lambda: run_home_module(runner),
         "armada": lambda: runner.run_entry("Armada_Start"),
+        "mail": lambda: run_mail_module(runner),
         "claim": lambda: run_claim_module(runner),
+        "lite": lambda: run_lite_module(runner),
         "sync": lambda: runner.sync_stats(manage_app=False),
         "exit": runner._stop_game_app,
     }

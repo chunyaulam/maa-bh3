@@ -1,36 +1,35 @@
 {
   "Material_Start": {
     "recognition": "OCR",
-    "expected": ["出击", "家园", "舰团"],
-    "roi": [750, 260, 520, 450],
+    "expected": ["家园", "舰团"],
+    "roi": [740, 630, 440, 90],
     "action": "Click",
-    "target": [50, 140, 10, 10],
+    "target": [1175, 355, 10, 10],
     "post_delay": 2500,
-    "next": ["Material_Find_Task"]
+    "next": ["Material_Click_AttackTab"]
   },
-  "Material_Find_Task": {
+  "Material_Click_AttackTab": {
     "recognition": "OCR",
-    "expected": "材料活动",
-    "roi": [200, 150, 550, 450],
-    "action": "DoNothing",
-    "next": ["Material_Already_Done", "Material_Click_Go"]
+    "expected": "出击",
+    "roi": [480, 75, 140, 60],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Material_Click_Expedition"]
+  },
+  "Material_Click_Expedition": {
+    "recognition": "OCR",
+    "expected": "材料远征",
+    "roi": [460, 590, 180, 80],
+    "action": "Click",
+    "post_delay": 2000,
+    "next": ["Material_Click_Lite", "Material_Already_Done"]
   },
   "Material_Already_Done": {
     "recognition": "OCR",
-    "expected": "已完成",
-    "roi": [560, 460, 180, 120],
-    "action": "Click",
-    "target": [210, 40, 10, 10],
-    "post_delay": 2000,
+    "expected": "次数已耗尽",
+    "roi": [140, 470, 1100, 90],
+    "action": "DoNothing",
     "next": ["Material_Back_Bridge"]
-  },
-  "Material_Click_Go": {
-    "recognition": "OCR",
-    "expected": "前往",
-    "roi": [560, 460, 180, 120],
-    "action": "Click",
-    "post_delay": 2500,
-    "next": ["Material_Click_Lite"]
   },
   "Material_Click_Lite": {
     "recognition": "OCR",

@@ -36,7 +36,7 @@
     "roi": [900, 640, 180, 75],
     "action": "Click",
     "post_delay": 2000,
-    "next": ["Home_Errands_Claim", "Home_Errands_Dispatch"]
+    "next": ["Home_Errands_Claim", "Home_Errands_Dispatch", "Home_Errands_Back"]
   },
   "Home_Errands_Claim": {
     "recognition": "OCR",
@@ -44,7 +44,7 @@
     "roi": [1080, 630, 190, 80],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Home_Errands_Dismiss", "Home_Errands_Dispatch"],
+    "next": ["Home_Errands_Dismiss", "Home_Errands_Dispatch", "Home_Errands_Back"],
     "timeout": 4000
   },
   "Home_Errands_Dismiss": {
@@ -85,18 +85,26 @@
   "Home_Expedition": {
     "recognition": "OCR",
     "expected": "远征",
-    "roi": [740, 640, 180, 75],
+    "roi": [740, 630, 140, 80],
     "action": "Click",
     "post_delay": 2000,
+    "next": ["Home_Exp_Select_Material", "Home_Exp_Claim", "Home_Exp_OneClick", "Home_Exp_AlreadyRunning"]
+  },
+  "Home_Exp_Select_Material": {
+    "recognition": "OCR",
+    "expected": "材料",
+    "roi": [1100, 150, 140, 70],
+    "action": "Click",
+    "post_delay": 1500,
     "next": ["Home_Exp_Claim", "Home_Exp_OneClick", "Home_Exp_AlreadyRunning"]
   },
   "Home_Exp_Claim": {
     "recognition": "OCR",
-    "expected": "完成远征",
-    "roi": [850, 200, 220, 100],
+    "expected": ["收取远征奖励", "完成远征"],
+    "roi": [800, 180, 320, 140],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Home_Exp_Claim_Dismiss"],
+    "next": ["Home_Exp_Claim_Dismiss", "Home_Exp_OneClick", "Home_Exp_AlreadyRunning"],
     "timeout": 3500
   },
   "Home_Exp_Claim_Dismiss": {
@@ -152,7 +160,7 @@
     "action": "Click",
     "target": [1085, 130, 10, 10],
     "post_delay": 1000,
-    "next": ["Home_Exp_Dispatch"]
+    "next": ["Home_Exp_AlreadyRunning"]
   },
   "Home_Dismiss_Reward": {
     "recognition": "OCR",

@@ -78,7 +78,7 @@
     "roi": [1090, 180, 180, 110],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Armada_Pool_Claim", "Armada_Back_Bridge"]
+    "next": ["Armada_Pool_Claim", "Armada_Return_Main"]
   },
   "Armada_Pool_Claim": {
     "recognition": "OCR",
@@ -86,7 +86,7 @@
     "roi": [760, 600, 300, 95],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Armada_Pool_Dismiss", "Armada_Back_Bridge"]
+    "next": ["Armada_Pool_Dismiss", "Armada_Return_Main"]
   },
   "Armada_Pool_Dismiss": {
     "recognition": "OCR",
@@ -94,7 +94,47 @@
     "roi": [380, 480, 520, 150],
     "action": "Click",
     "post_delay": 1000,
-    "next": ["Armada_Back_Bridge"]
+    "next": ["Armada_Return_Main"]
+  },
+  "Armada_Return_Main": {
+    "recognition": "OCR",
+    "expected": "返回",
+    "roi": [10, 10, 120, 70],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Armada_Contrib_Open", "Armada_Back_Bridge"]
+  },
+  "Armada_Contrib_Start": {
+    "recognition": "OCR",
+    "expected": "舰团",
+    "roi": [740, 630, 440, 90],
+    "action": "Click",
+    "post_delay": 2500,
+    "next": ["Armada_Contrib_Open"]
+  },
+  "Armada_Contrib_Open": {
+    "recognition": "OCR",
+    "expected": "舰团贡献",
+    "roi": [840, 610, 220, 85],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Armada_Contrib_Claim", "Armada_Back_Bridge"]
+  },
+  "Armada_Contrib_Claim": {
+    "recognition": "OCR",
+    "expected": "领取",
+    "roi": [20, 150, 220, 480],
+    "action": "Click",
+    "post_delay": 1200,
+    "next": ["Armada_Contrib_Dismiss", "Armada_Back_Bridge"]
+  },
+  "Armada_Contrib_Dismiss": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Armada_Contrib_Claim", "Armada_Back_Bridge"]
   },
   "Armada_Back_Bridge": {
     "recognition": "DirectHit",

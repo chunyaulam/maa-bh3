@@ -177,8 +177,9 @@ function dashboardApp() {
     ...createSettingsMethods(),
 
     async init() {
+      const isMonday = new Date().getDay() === 1;
       Object.keys(I18N["zh-TW"].modules).forEach((k) => {
-        this.selectedModules[k] = true;
+        this.selectedModules[k] = k === "lite" ? isMonday : true;
       });
       if (this.$refs.videoStream) {
         bindVideoRemoteControl(

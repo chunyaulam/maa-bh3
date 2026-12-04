@@ -21,6 +21,7 @@ tasks:
     sync_stats: true
     exit_game: true
   weekly:
+    lite_monday_only: true
     weekly_quiz: true
     universal_mirage: true
     universal_mirage_runs: 5

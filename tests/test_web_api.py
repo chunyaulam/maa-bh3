@@ -163,6 +163,16 @@ class WebApiTests(unittest.TestCase):
         rt.emit_status()
         self.assertFalse(rt.stream_paused)
 
+    def test_enabled_modules_lite_monday_only(self) -> None:
+        from src.web.scheduler import enabled_modules_from_config
+
+        mon_mods = enabled_modules_from_config(self.cfg_store, weekday=0)
+        tue_mods = enabled_modules_from_config(self.cfg_store, weekday=1)
+        self.assertIn("lite", mon_mods)
+        self.assertNotIn("lite", tue_mods)
+        self.assertIn("mail", tue_mods)
+        self.assertIn("claim", tue_mods)
+
 
 if __name__ == "__main__":
     unittest.main()

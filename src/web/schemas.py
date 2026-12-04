@@ -63,6 +63,7 @@ class DailyTasksConfig(BaseModel):
 
 class WeeklyTasksConfig(BaseModel):
     model_config = ConfigDict(extra="ignore")
+    lite_monday_only: bool = True
     weekly_quiz: bool = True
     universal_mirage: bool = True
     universal_mirage_runs: int = Field(default=5, ge=0, le=10)

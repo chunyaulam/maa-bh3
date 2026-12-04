@@ -169,6 +169,12 @@
             <label for="cfgSchedTime" x-text="tr.lblCron"></label>
             <input id="cfgSchedTime" type="time" x-model="form.schedTime" style="margin-bottom: 0;" />
           </div>
+          <div class="sub-group">
+            <div class="toggle-row" style="margin-bottom: 0;">
+              <span x-text="tr.lblLiteMondayOnly"></span>
+              <input type="checkbox" role="switch" x-model="form.liteMondayOnly" />
+            </div>
+          </div>
         </div>
 
         <div class="settings-card">

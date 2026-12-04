@@ -1,11 +1,19 @@
 {
   "Claim_Open_Tasks": {
     "recognition": "OCR",
-    "expected": ["出击", "家园", "舰团"],
-    "roi": [750, 260, 520, 450],
+    "expected": ["家园", "舰团"],
+    "roi": [740, 630, 440, 90],
     "action": "Click",
     "target": [50, 140, 10, 10],
     "post_delay": 2500,
+    "next": ["Claim_Select_Tasks_Tab", "Claim_Tasks_Ready"]
+  },
+  "Claim_Select_Tasks_Tab": {
+    "recognition": "OCR",
+    "expected": "作战任务",
+    "roi": [40, 100, 180, 90],
+    "action": "Click",
+    "post_delay": 1000,
     "next": ["Claim_Tasks_Ready"]
   },
   "Claim_Tasks_Ready": {
@@ -40,7 +48,16 @@
     "action": "Click",
     "target": [1200, 665, 10, 10],
     "post_delay": 1500,
-    "next": ["Claim_Chest_Dismiss", "Claim_Open_BP"]
+    "next": ["Claim_Chest_Dismiss", "Claim_Chest_Preview_Close", "Claim_Open_BP"]
+  },
+  "Claim_Chest_Preview_Close": {
+    "recognition": "OCR",
+    "expected": ["奖励预览", "历练奖励", "活跃奖励"],
+    "roi": [380, 80, 520, 180],
+    "action": "ClickKey",
+    "key": 4,
+    "post_delay": 1000,
+    "next": ["Claim_Open_BP"]
   },
   "Claim_Chest_Dismiss": {
     "recognition": "OCR",
@@ -51,11 +68,20 @@
     "next": ["Claim_Open_BP"]
   },
   "Claim_Open_BP": {
-    "recognition": "DirectHit",
+    "recognition": "OCR",
+    "expected": "作战奖励",
+    "roi": [40, 180, 180, 75],
     "action": "Click",
-    "target": [80, 380, 10, 10],
     "post_delay": 1500,
-    "next": ["Claim_BP_Slot"]
+    "next": ["Claim_BP_OneClick", "Claim_BP_Slot", "Claim_Back_Bridge"]
+  },
+  "Claim_BP_OneClick": {
+    "recognition": "OCR",
+    "expected": "一键领取",
+    "roi": [980, 600, 280, 110],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Claim_BP_Confirm", "Claim_Back_Bridge"]
   },
   "Claim_BP_Slot": {
     "recognition": "DirectHit",
@@ -88,12 +114,12 @@
   },
   "Claim_Mail_Start": {
     "recognition": "OCR",
-    "expected": ["出击", "家园", "舰团"],
-    "roi": [750, 260, 520, 450],
+    "expected": ["家园", "舰团"],
+    "roi": [740, 630, 440, 90],
     "action": "Click",
     "target": [95, 320, 10, 10],
     "post_delay": 2000,
-    "next": ["Claim_Mail_OneClick"]
+    "next": ["Claim_Mail_OneClick", "Claim_Final_Bridge"]
   },
   "Claim_Mail_OneClick": {
     "recognition": "OCR",

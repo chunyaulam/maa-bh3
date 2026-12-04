@@ -1,3 +1,4 @@
+from datetime import datetime
 import threading
 from typing import Any, Callable
 
@@ -8,22 +9,27 @@ from src.config import load_config
 from src.runner import BH3Runner
 
 
-def enabled_modules_from_config(cfg: dict[str, Any]) -> list[str]:
-    """Return ordered module IDs enabled by the current task configuration."""
+def enabled_modules_from_config(cfg: dict[str, Any], weekday: int | None = None) -> list[str]:
+    """Return ordered module IDs enabled by the current task configuration.
+
+    When ``tasks.weekly.lite_monday_only`` is true (default), ``lite`` is only
+    included on Mondays (``weekday == 0``).
+    """
     tasks = cfg.get("tasks", {})
     daily = tasks.get("daily", {})
     weekly = tasks.get("weekly", {})
+    day = datetime.now().weekday() if weekday is None else weekday
+
+    lite_tasks = bool(
+        daily.get("sim_battle", True)
+        or weekly.get("weekly_quiz", True)
+        or weekly.get("universal_mirage", True)
+    )
+    lite_enabled = lite_tasks and (not bool(weekly.get("lite_monday_only", True)) or day == 0)
 
     rules: list[tuple[str, bool]] = [
         ("startup", bool(daily.get("startup", True))),
-        (
-            "lite",
-            bool(
-                daily.get("sim_battle", True)
-                or weekly.get("weekly_quiz", True)
-                or weekly.get("universal_mirage", True)
-            ),
-        ),
+        ("material", bool(daily.get("material_event", True))),
         (
             "home",
             bool(
@@ -32,12 +38,13 @@ def enabled_modules_from_config(cfg: dict[str, Any]) -> list[str]:
                 or daily.get("home_expedition", True)
             ),
         ),
-        ("material", bool(daily.get("material_event", True))),
         (
             "armada",
             bool(daily.get("armada_commissions", True) or daily.get("armada_pool", True)),
         ),
-        ("claim", bool(daily.get("claim_rewards", True) or daily.get("claim_mail", True))),
+        ("mail", bool(daily.get("claim_mail", True))),
+        ("claim", bool(daily.get("claim_rewards", True))),
+        ("lite", lite_enabled),
         ("sync", bool(daily.get("sync_stats", True))),
         ("exit", bool(daily.get("exit_game", True))),
     ]
