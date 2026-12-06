@@ -44,8 +44,42 @@
     "expected": "提交",
     "roi": [830, 600, 250, 95],
     "action": "Click",
+    "post_delay": 1500,
+    "next": ["Armada_Submit_Confirm", "Armada_Buy_Open_Material"]
+  },
+  "Armada_Submit_Tap_After_Buy": {
+    "recognition": "OCR",
+    "expected": "提交",
+    "roi": [830, 600, 250, 95],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Armada_Submit_Confirm", "Armada_Pool_Tab"]
+  },
+  "Armada_Buy_Open_Material": {
+    "recognition": "OCR",
+    "expected": "回收委托",
+    "roi": [50, 110, 200, 70],
+    "action": "Click",
+    "target": [105, 290, 10, 10],
+    "post_delay": 1200,
+    "next": ["Armada_Buy_Confirm", "Armada_Buy_Close_Fallback", "Armada_Pool_Tab"]
+  },
+  "Armada_Buy_Confirm": {
+    "recognition": "OCR",
+    "expected": "购",
+    "roi": [800, 530, 240, 80],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Armada_Submit_Tap_After_Buy", "Armada_Buy_Close_Fallback"]
+  },
+  "Armada_Buy_Close_Fallback": {
+    "recognition": "OCR",
+    "expected": "快捷购买",
+    "roi": [480, 95, 320, 75],
+    "action": "Click",
+    "target": [1045, 125, 10, 10],
     "post_delay": 1000,
-    "next": ["Armada_Submit_Confirm"]
+    "next": ["Armada_Pool_Tab"]
   },
   "Armada_Submit_Confirm": {
     "recognition": "OCR",
@@ -78,6 +112,14 @@
     "roi": [1090, 180, 180, 110],
     "action": "Click",
     "post_delay": 1500,
+    "next": ["Armada_Pool_Ready", "Armada_Return_Main"]
+  },
+  "Armada_Pool_Ready": {
+    "recognition": "OCR",
+    "expected": "舰团总贡献",
+    "roi": [50, 560, 260, 90],
+    "action": "DoNothing",
+    "post_delay": 500,
     "next": ["Armada_Pool_Claim", "Armada_Return_Main"]
   },
   "Armada_Pool_Claim": {
@@ -118,23 +160,90 @@
     "roi": [840, 610, 220, 85],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Armada_Contrib_Claim", "Armada_Back_Bridge"]
+    "next": ["Armada_Contrib_Ready", "Armada_Back_Bridge"]
   },
-  "Armada_Contrib_Claim": {
+  "Armada_Contrib_Ready": {
     "recognition": "OCR",
-    "expected": "领取",
-    "roi": [20, 150, 220, 480],
-    "action": "Click",
-    "post_delay": 1200,
-    "next": ["Armada_Contrib_Dismiss", "Armada_Back_Bridge"]
+    "expected": "舰团贡献进度",
+    "roi": [50, 95, 360, 70],
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": ["Armada_Contrib_Slot_1"]
   },
-  "Armada_Contrib_Dismiss": {
+  "Armada_Contrib_Slot_1": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [60, 190, 10, 10],
+    "post_delay": 900,
+    "next": ["Armada_Contrib_Dismiss_1", "Armada_Contrib_Slot_2"]
+  },
+  "Armada_Contrib_Dismiss_1": {
     "recognition": "OCR",
     "expected": "确定",
     "roi": [380, 480, 520, 150],
     "action": "Click",
-    "post_delay": 1000,
-    "next": ["Armada_Contrib_Claim", "Armada_Back_Bridge"]
+    "post_delay": 800,
+    "next": ["Armada_Contrib_Slot_2"]
+  },
+  "Armada_Contrib_Slot_2": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [60, 300, 10, 10],
+    "post_delay": 900,
+    "next": ["Armada_Contrib_Dismiss_2", "Armada_Contrib_Slot_3"]
+  },
+  "Armada_Contrib_Dismiss_2": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 800,
+    "next": ["Armada_Contrib_Slot_3"]
+  },
+  "Armada_Contrib_Slot_3": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [60, 410, 10, 10],
+    "post_delay": 900,
+    "next": ["Armada_Contrib_Dismiss_3", "Armada_Contrib_Slot_4"]
+  },
+  "Armada_Contrib_Dismiss_3": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 800,
+    "next": ["Armada_Contrib_Slot_4"]
+  },
+  "Armada_Contrib_Slot_4": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [60, 520, 10, 10],
+    "post_delay": 900,
+    "next": ["Armada_Contrib_Dismiss_4", "Armada_Contrib_Slot_5"]
+  },
+  "Armada_Contrib_Dismiss_4": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 800,
+    "next": ["Armada_Contrib_Slot_5"]
+  },
+  "Armada_Contrib_Slot_5": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [60, 630, 10, 10],
+    "post_delay": 900,
+    "next": ["Armada_Contrib_Dismiss_5", "Armada_Back_Bridge"]
+  },
+  "Armada_Contrib_Dismiss_5": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 800,
+    "next": ["Armada_Back_Bridge"]
   },
   "Armada_Back_Bridge": {
     "recognition": "DirectHit",

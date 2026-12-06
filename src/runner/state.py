@@ -13,6 +13,7 @@ STATS_PATH = DATA_DIR / ".stats.json"
 
 MODULE_ORDER = [
     "startup",
+    "stamina",
     "material",
     "home",
     "armada",

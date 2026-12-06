@@ -29,6 +29,7 @@ def enabled_modules_from_config(cfg: dict[str, Any], weekday: int | None = None)
 
     rules: list[tuple[str, bool]] = [
         ("startup", bool(daily.get("startup", True))),
+        ("stamina", bool(daily.get("claim_stamina", True))),
         ("material", bool(daily.get("material_event", True))),
         (
             "home",

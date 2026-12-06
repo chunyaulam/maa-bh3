@@ -64,6 +64,7 @@ export const I18N = {
     statusMap: { idle: "待機", pending: "等待中", running: "執行中", done: "完成", failed: "失敗", skipped: "略過" },
     modules: {
       startup: "啟動與彈窗處理（每日）",
+      stamina: "體力：取出溢出體力與芽衣的加餐（每日）",
       material: "出擊：材料遠征減負（每日）",
       home: "家園：金幣、打工、遠征材料（每日）",
       armada: "艦團：委託 8/8、獎池與貢獻（每日）",
@@ -132,6 +133,7 @@ export const I18N = {
     statusMap: { idle: "待机", pending: "等待中", running: "运行中", done: "完成", failed: "失败", skipped: "跳过" },
     modules: {
       startup: "启动与弹窗处理（每日）",
+      stamina: "体力：取出溢出体力与芽衣的加餐（每日）",
       material: "出击：材料远征减负（每日）",
       home: "家园：金币、打工、远征材料（每日）",
       armada: "舰团：委托 8/8、奖池与贡献（每日）",
@@ -200,6 +202,7 @@ export const I18N = {
     statusMap: { idle: "idle", pending: "pending", running: "running", done: "done", failed: "failed", skipped: "skipped" },
     modules: {
       startup: "Startup & Popups (Daily)",
+      stamina: "Stamina: Stored & Mei's Meal (Daily)",
       material: "Attack: Material Expedition LITE (Daily)",
       home: "Home: Coins, Errands & Material Exp (Daily)",
       armada: "Armada: 8/8, Pool & Contribution (Daily)",

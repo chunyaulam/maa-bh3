@@ -4,22 +4,30 @@
     "expected": ["家园", "舰团"],
     "roi": [740, 630, 440, 90],
     "action": "Click",
-    "target": [50, 140, 10, 10],
-    "post_delay": 2500,
-    "next": ["Claim_Select_Tasks_Tab", "Claim_Tasks_Ready"]
+    "target": [70, 107, 10, 10],
+    "post_delay": 2000,
+    "next": ["Claim_Tasks_Ready", "Claim_Select_Tasks_Tab", "Claim_Select_Tasks_SubTab"]
   },
   "Claim_Select_Tasks_Tab": {
     "recognition": "OCR",
     "expected": "作战任务",
-    "roi": [40, 100, 180, 90],
+    "roi": [40, 100, 180, 75],
     "action": "Click",
-    "post_delay": 1000,
+    "post_delay": 1500,
+    "next": ["Claim_Tasks_Ready", "Claim_Select_Tasks_SubTab"]
+  },
+  "Claim_Select_Tasks_SubTab": {
+    "recognition": "OCR",
+    "expected": "作战任务",
+    "roi": [40, 180, 180, 80],
+    "action": "Click",
+    "post_delay": 1200,
     "next": ["Claim_Tasks_Ready"]
   },
   "Claim_Tasks_Ready": {
     "recognition": "OCR",
-    "expected": ["作战任务", "历练值", "每周分享"],
-    "roi": [50, 90, 450, 150],
+    "expected": ["每日历练值", "每周分享", "模拟作战室"],
+    "roi": [180, 200, 800, 500],
     "action": "DoNothing"
   },
   "Claim_Tasks_Flow": {
@@ -30,7 +38,7 @@
   "Claim_OneClick_Tasks": {
     "recognition": "OCR",
     "expected": "一键领取",
-    "roi": [1080, 90, 190, 75],
+    "roi": [1080, 80, 200, 90],
     "action": "Click",
     "post_delay": 1500,
     "next": ["Claim_Tasks_Dismiss", "Claim_Activity_Chest"]
@@ -70,9 +78,17 @@
   "Claim_Open_BP": {
     "recognition": "OCR",
     "expected": "作战奖励",
-    "roi": [40, 180, 180, 75],
+    "roi": [40, 180, 180, 220],
     "action": "Click",
     "post_delay": 1500,
+    "next": ["Claim_BP_Ready", "Claim_Back_Bridge"]
+  },
+  "Claim_BP_Ready": {
+    "recognition": "OCR",
+    "expected": "先锋凭证",
+    "roi": [200, 180, 240, 120],
+    "action": "DoNothing",
+    "post_delay": 400,
     "next": ["Claim_BP_OneClick", "Claim_BP_Slot", "Claim_Back_Bridge"]
   },
   "Claim_BP_OneClick": {

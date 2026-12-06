@@ -2,7 +2,7 @@
   "Home_Open": {
     "recognition": "OCR",
     "expected": "家园",
-    "roi": [940, 640, 220, 75],
+    "roi": [940, 640, 260, 75],
     "action": "Click",
     "post_delay": 2500,
     "next": ["Home_Dismiss_LevelUp", "Home_Ready"]
@@ -88,15 +88,16 @@
     "roi": [740, 630, 140, 80],
     "action": "Click",
     "post_delay": 2000,
-    "next": ["Home_Exp_Select_Material", "Home_Exp_Claim", "Home_Exp_OneClick", "Home_Exp_AlreadyRunning"]
+    "next": ["Home_Exp_Select_Material"]
   },
   "Home_Exp_Select_Material": {
     "recognition": "OCR",
-    "expected": "材料",
-    "roi": [1100, 150, 140, 70],
+    "expected": "今日远征可用体力",
+    "roi": [80, 100, 320, 70],
     "action": "Click",
+    "target": [1155, 178, 10, 10],
     "post_delay": 1500,
-    "next": ["Home_Exp_Claim", "Home_Exp_OneClick", "Home_Exp_AlreadyRunning"]
+    "next": ["Home_Exp_Claim", "Home_Exp_Pick_Yellow", "Home_Exp_Scroll_1", "Home_Exp_Done"]
   },
   "Home_Exp_Claim": {
     "recognition": "OCR",
@@ -104,7 +105,7 @@
     "roi": [800, 180, 320, 140],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Home_Exp_Claim_Dismiss", "Home_Exp_OneClick", "Home_Exp_AlreadyRunning"],
+    "next": ["Home_Exp_Claim_Dismiss", "Home_Exp_Pick_Yellow", "Home_Exp_Scroll_1", "Home_Exp_Done"],
     "timeout": 3500
   },
   "Home_Exp_Claim_Dismiss": {
@@ -113,54 +114,96 @@
     "roi": [380, 480, 520, 150],
     "action": "Click",
     "post_delay": 1000,
-    "next": ["Home_Exp_OneClick", "Home_Exp_AlreadyRunning"]
+    "next": ["Home_Exp_Claim", "Home_Exp_Pick_Yellow", "Home_Exp_Scroll_1", "Home_Exp_Done"]
   },
-  "Home_Exp_OneClick": {
+  "Home_Exp_Pick_Yellow": {
+    "recognition": "ColorMatch",
+    "roi": [860, 235, 165, 395],
+    "lower": [210, 175, 20],
+    "upper": [255, 245, 120],
+    "count": 1500,
+    "method": 4,
+    "connected": true,
+    "order_by": "Vertical",
+    "action": "Click",
+    "post_delay": 1800,
+    "next": ["Home_Exp_AutoAssign", "Home_Exp_Stamina_Stop", "Home_Exp_Done"]
+  },
+  "Home_Exp_Scroll_1": {
     "recognition": "OCR",
-    "expected": "一键远征",
-    "roi": [1050, 620, 210, 85],
+    "expected": "今日远征可用体力",
+    "roi": [80, 100, 320, 70],
+    "action": "Swipe",
+    "begin": [500, 560, 10, 10],
+    "end": [500, 260, 10, 10],
+    "duration": 500,
+    "post_delay": 1000,
+    "next": ["Home_Exp_Pick_Yellow", "Home_Exp_Scroll_2", "Home_Exp_Done"]
+  },
+  "Home_Exp_Scroll_2": {
+    "recognition": "OCR",
+    "expected": "今日远征可用体力",
+    "roi": [80, 100, 320, 70],
+    "action": "Swipe",
+    "begin": [500, 560, 10, 10],
+    "end": [500, 260, 10, 10],
+    "duration": 500,
+    "post_delay": 1000,
+    "next": ["Home_Exp_Pick_Yellow", "Home_Exp_Scroll_3", "Home_Exp_Done"]
+  },
+  "Home_Exp_Scroll_3": {
+    "recognition": "OCR",
+    "expected": "今日远征可用体力",
+    "roi": [80, 100, 320, 70],
+    "action": "Swipe",
+    "begin": [500, 560, 10, 10],
+    "end": [500, 260, 10, 10],
+    "duration": 500,
+    "post_delay": 1000,
+    "next": ["Home_Exp_Pick_Yellow", "Home_Exp_Done"]
+  },
+  "Home_Exp_AutoAssign": {
+    "recognition": "OCR",
+    "expected": "一键派遣",
+    "roi": [680, 590, 220, 95],
     "action": "Click",
     "post_delay": 1200,
-    "next": ["Home_Exp_Dispatch", "Home_Exp_AlreadyRunning"],
-    "timeout": 3500
+    "next": ["Home_Exp_Confirm_Dispatch", "Home_Exp_Done"]
   },
-  "Home_Exp_AlreadyRunning": {
-    "recognition": "DirectHit",
+  "Home_Exp_Confirm_Dispatch": {
+    "recognition": "OCR",
+    "expected": "确定探险",
+    "roi": [980, 590, 240, 95],
+    "action": "Click",
+    "post_delay": 2000,
+    "next": [
+      "Home_Exp_Stamina_Stop",
+      "Home_Exp_Claim",
+      "Home_Exp_Pick_Yellow",
+      "Home_Exp_Scroll_1",
+      "Home_Exp_Assign_Exit",
+      "Home_Exp_Done"
+    ]
+  },
+  "Home_Exp_Assign_Exit": {
+    "recognition": "OCR",
+    "expected": "一键派遣",
+    "roi": [680, 590, 220, 95],
     "action": "DoNothing"
   },
-  "Home_Exp_Dispatch": {
-    "recognition": "OCR",
-    "expected": "远征派遣",
-    "roi": [640, 560, 320, 110],
-    "action": "Click",
-    "post_delay": 1500,
-    "next": ["Home_Exp_StaminaPopup", "Home_Exp_AlreadyRunning"],
-    "timeout": 3500
-  },
-  "Home_Exp_StaminaPopup": {
+  "Home_Exp_Stamina_Stop": {
     "recognition": "OCR",
     "expected": "体力补充",
-    "roi": [500, 90, 280, 90],
+    "roi": [450, 95, 380, 80],
     "action": "Click",
-    "target": [1050, 455, 10, 10],
-    "post_delay": 500,
-    "next": ["Home_Exp_StaminaConfirm"],
-    "timeout": 3000
+    "target": [1080, 122, 10, 10],
+    "post_delay": 1000
   },
-  "Home_Exp_StaminaConfirm": {
+  "Home_Exp_Done": {
     "recognition": "OCR",
-    "expected": "确定",
-    "roi": [580, 510, 340, 100],
-    "action": "Click",
-    "post_delay": 1500,
-    "next": ["Home_Exp_StaminaClose"]
-  },
-  "Home_Exp_StaminaClose": {
-    "recognition": "DirectHit",
-    "action": "Click",
-    "target": [1085, 130, 10, 10],
-    "post_delay": 1000,
-    "next": ["Home_Exp_AlreadyRunning"]
+    "expected": "今日远征可用体力",
+    "roi": [80, 100, 320, 70],
+    "action": "DoNothing"
   },
   "Home_Dismiss_Reward": {
     "recognition": "OCR",

@@ -1,0 +1,127 @@
+{
+  "Stamina_Start": {
+    "recognition": "OCR",
+    "expected": ["家园", "舰团"],
+    "roi": [740, 630, 440, 90],
+    "action": "Click",
+    "target": [770, 29, 10, 10],
+    "post_delay": 2000,
+    "next": ["Stamina_Wait_Modal"]
+  },
+  "Stamina_Wait_Modal": {
+    "recognition": "OCR",
+    "expected": "体力补充",
+    "roi": [450, 95, 380, 80],
+    "action": "DoNothing",
+    "post_delay": 800,
+    "next": ["Stamina_Select_Extract_Tab", "Stamina_Close_Modal"]
+  },
+  "Stamina_Select_Extract_Tab": {
+    "recognition": "OCR",
+    "expected": "取出体力",
+    "roi": [140, 170, 240, 85],
+    "action": "Click",
+    "post_delay": 2000,
+    "next": ["Stamina_Click_Extract_Btn", "Stamina_Close_Modal"]
+  },
+  "Stamina_Click_Extract_Btn": {
+    "recognition": "OCR",
+    "expected": "取出体力",
+    "roi": [420, 480, 560, 180],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": [
+      "Stamina_Extract_Confirm",
+      "Stamina_Close_Modal",
+      "Stamina_Open_Tasks"
+    ]
+  },
+  "Stamina_Extract_Confirm": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Stamina_Close_Modal", "Stamina_Open_Tasks"]
+  },
+  "Stamina_Close_Modal": {
+    "recognition": "OCR",
+    "expected": "体力补充",
+    "roi": [450, 95, 380, 80],
+    "action": "Click",
+    "target": [1080, 122, 10, 10],
+    "post_delay": 1200,
+    "next": ["Stamina_Open_Tasks"]
+  },
+  "Stamina_Open_Tasks": {
+    "recognition": "OCR",
+    "expected": ["家园", "舰团"],
+    "roi": [740, 630, 440, 90],
+    "action": "Click",
+    "target": [70, 107, 10, 10],
+    "post_delay": 1500,
+    "next": ["Stamina_Tasks_Ready"]
+  },
+  "Stamina_Tasks_Ready": {
+    "recognition": "OCR",
+    "expected": ["作战任务", "作战奖励", "作战商店"],
+    "roi": [40, 120, 180, 380],
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "Stamina_Claim_Mei",
+      "Stamina_Already_On_Combat",
+      "Stamina_Select_Combat_Tab",
+      "Stamina_Back_Bridge"
+    ]
+  },
+  "Stamina_Already_On_Combat": {
+    "recognition": "OCR",
+    "expected": ["每日登录", "每周分享", "每日历练值"],
+    "roi": [200, 150, 400, 560],
+    "action": "DoNothing",
+    "next": ["Stamina_Back_Bridge"]
+  },
+  "Stamina_Select_Combat_Tab": {
+    "recognition": "OCR",
+    "expected": "作战任务",
+    "roi": [40, 140, 180, 90],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": [
+      "Stamina_Claim_Mei",
+      "Stamina_Select_Combat_SubTab",
+      "Stamina_Back_Bridge"
+    ]
+  },
+  "Stamina_Select_Combat_SubTab": {
+    "recognition": "OCR",
+    "expected": "作战任务",
+    "roi": [40, 250, 180, 90],
+    "action": "Click",
+    "post_delay": 1200,
+    "next": ["Stamina_Claim_Mei", "Stamina_Back_Bridge"]
+  },
+  "Stamina_Claim_Mei": {
+    "recognition": "OCR",
+    "expected": "芽衣的加餐",
+    "roi": [240, 150, 960, 480],
+    "action": "Click",
+    "target_offset": [260, 65, 0, 0],
+    "post_delay": 1200,
+    "next": ["Stamina_Mei_Dismiss", "Stamina_Back_Bridge"]
+  },
+  "Stamina_Mei_Dismiss": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [380, 480, 520, 150],
+    "action": "Click",
+    "post_delay": 1000,
+    "next": ["Stamina_Back_Bridge"]
+  },
+  "Stamina_Back_Bridge": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "next": ["Common_Ensure_Bridge"]
+  }
+}

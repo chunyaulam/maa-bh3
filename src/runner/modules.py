@@ -73,6 +73,7 @@ def execute_module(runner: "BH3Runner", module: str) -> bool:
     runner.connect()
     handlers: dict[str, Callable[[], bool]] = {
         "startup": lambda: runner.run_entry("Start_BH3"),
+        "stamina": lambda: runner.run_entry("Stamina_Start"),
         "material": lambda: runner.run_entry("Material_Start"),
         "home": lambda: run_home_module(runner),
         "armada": lambda: runner.run_entry("Armada_Start"),
