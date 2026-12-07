@@ -53,21 +53,32 @@
     "expected": ["家园", "舰团"],
     "roi": [740, 630, 440, 90],
     "action": "DoNothing",
-    "post_delay": 1500,
+    "post_delay": 2500,
     "next": [
       "Startup_Dismiss_Download",
       "Startup_Click_Confirm",
       "Startup_Click_Claim",
       "Startup_Close_Announcement",
       "Startup_Close_EventBanner",
-      "Startup_Bridge_Confirmed"
+      "Startup_Bridge_Confirmed",
+      "Startup_Dismiss_Overlay"
     ]
   },
   "Startup_Bridge_Confirmed": {
-    "recognition": "OCR",
-    "expected": ["家园", "舰团"],
-    "roi": [740, 630, 440, 90],
+    "recognition": "ColorMatch",
+    "roi": [900, 650, 260, 50],
+    "lower": [180, 180, 180],
+    "upper": [255, 255, 255],
+    "count": 150,
+    "method": 4,
     "action": "DoNothing"
+  },
+  "Startup_Dismiss_Overlay": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [40, 360, 10, 10],
+    "post_delay": 1500,
+    "next": ["Startup_Loop"]
   },
   "Startup_Click_Claim": {
     "recognition": "OCR",

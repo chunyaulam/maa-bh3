@@ -19,14 +19,14 @@
   },
   "Home_Ready": {
     "recognition": "OCR",
-    "expected": "家园福利",
-    "roi": [180, 340, 260, 100],
+    "expected": "家园小队",
+    "roi": [50, 630, 160, 50],
     "action": "DoNothing"
   },
   "Home_Coins": {
     "recognition": "DirectHit",
     "action": "Click",
-    "target": [335, 105, 10, 10],
+    "target": [295, 120, 10, 10],
     "post_delay": 1500,
     "next": ["Home_Dismiss_Reward", "Home_Ready"]
   },
@@ -88,7 +88,15 @@
     "roi": [740, 630, 140, 80],
     "action": "Click",
     "post_delay": 2000,
-    "next": ["Home_Exp_Select_Material"]
+    "next": ["Home_Exp_Entry_Claim", "Home_Exp_Select_Material"]
+  },
+  "Home_Exp_Entry_Claim": {
+    "recognition": "OCR",
+    "expected": ["确定", "收取远征奖励"],
+    "roi": [380, 450, 520, 180],
+    "action": "Click",
+    "post_delay": 1200,
+    "next": ["Home_Exp_Entry_Claim", "Home_Exp_Select_Material"]
   },
   "Home_Exp_Select_Material": {
     "recognition": "OCR",
