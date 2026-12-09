@@ -24,6 +24,7 @@ def enabled_modules_from_config(cfg: dict[str, Any], weekday: int | None = None)
         daily.get("sim_battle", True)
         or weekly.get("weekly_quiz", True)
         or weekly.get("universal_mirage", True)
+        or weekly.get("frontier_battle", True)
     )
     lite_enabled = lite_tasks and (not bool(weekly.get("lite_monday_only", True)) or day == 0)
 

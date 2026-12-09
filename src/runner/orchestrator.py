@@ -164,6 +164,50 @@ class BH3Runner:
                 if self.device.tasker is not None:
                     self._stop_game_app()
 
+    def _restart_app_to_bridge(self) -> bool:
+        """Force-stop the game app and relaunch to the Bridge screen."""
+        if self.is_stop_requested():
+            return False
+        self._stop_game_app()
+        if self._stop_event.wait(1.5):
+            return False
+        return self.run_entry("Start_BH3")
+
+    def _run_module_with_retries(self, mod: str) -> bool:
+        """Run a module with up to two recovery retries before marking it failed."""
+        ok = self.run_module(mod)
+        if ok or self.is_stop_requested():
+            return ok
+        if mod == "exit":
+            return False
+        if mod == "startup":
+            for attempt in (1, 2):
+                if self.is_stop_requested():
+                    return False
+                self.log(f"Module startup failed; retry {attempt}/2: restarting app...")
+                if self._restart_app_to_bridge():
+                    return True
+            return False
+
+        self.log(f"Module {mod} failed; retry 1/2: recovering to bridge via Common_Ensure_Bridge...")
+        if self.run_entry("Common_Ensure_Bridge") and not self.is_stop_requested():
+            if self.run_module(mod):
+                return True
+
+        if self.is_stop_requested():
+            return False
+
+        self.log(f"Module {mod} still failed; retry 2/2: restarting app to bridge...")
+        if self._restart_app_to_bridge() and not self.is_stop_requested():
+            if self.run_module(mod):
+                return True
+
+        if not self.is_stop_requested():
+            self.log(f"Module {mod} failed after 2 retries; marking failed and recovering bridge...")
+            if not self.run_entry("Common_Ensure_Bridge") and not self.is_stop_requested():
+                self._restart_app_to_bridge()
+        return False
+
     def run_all(self, modules: list[str] | None = None) -> dict[str, str]:
         targets = modules or list(MODULE_ORDER)
         run_error: str | None = None
@@ -179,14 +223,11 @@ class BH3Runner:
                     self.state.current_module = mod
                     self.state.statuses[mod] = "running"
                     self._emit_status()
-                    ok = self.run_module(mod)
+                    ok = self._run_module_with_retries(mod)
                     self.state.statuses[mod] = "done" if ok else "failed"
                     if ok:
                         self.state.last_completed[mod] = time.strftime("%Y-%m-%d %H:%M:%S")
                         save_json_dict(LAST_RUN_PATH, self.state.last_completed)
-                    if not ok and mod not in ("startup", "exit") and not self._stop_event.is_set():
-                        self.log("Recovering to bridge via Common_Ensure_Bridge...")
-                        self.run_entry("Common_Ensure_Bridge")
                     self._emit_status()
             except Exception as exc:
                 run_error = str(exc)

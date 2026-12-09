@@ -24,7 +24,8 @@ tasks:
     lite_monday_only: true
     weekly_quiz: true
     universal_mirage: true
-    universal_mirage_runs: 5
+    universal_mirage_runs: 10
+    frontier_battle: true
 
 stamina:
   refill_with_potion: true

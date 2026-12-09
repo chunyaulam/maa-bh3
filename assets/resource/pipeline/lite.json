@@ -4,9 +4,9 @@
     "expected": ["家园", "舰团"],
     "roi": [740, 630, 440, 90],
     "action": "Click",
-    "target": [50, 140, 10, 10],
+    "target": [70, 107, 10, 10],
     "post_delay": 2500,
-    "next": ["Lite_Dismiss_BP_Update", "Lite_Click_Button"]
+    "next": ["Lite_Dismiss_BP_Update", "Lite_Click_Button", "Lite_Select_Tasks_Tab"]
   },
   "Lite_Dismiss_BP_Update": {
     "recognition": "OCR",
@@ -15,8 +15,16 @@
     "action": "Click",
     "target": [1200, 100, 10, 10],
     "post_delay": 1500,
-    "next": ["Lite_Dismiss_BP_Update", "Lite_Click_Button"],
+    "next": ["Lite_Dismiss_BP_Update", "Lite_Click_Button", "Lite_Select_Tasks_Tab"],
     "timeout": 4000
+  },
+  "Lite_Select_Tasks_Tab": {
+    "recognition": "OCR",
+    "expected": "作战任务",
+    "roi": [40, 100, 180, 75],
+    "action": "Click",
+    "post_delay": 1200,
+    "next": ["Lite_Click_Button"]
   },
   "Lite_Click_Button": {
     "recognition": "OCR",
@@ -68,49 +76,99 @@
     "timeout": 3500
   },
   "Lite_Mirage": {
-    "recognition": "DirectHit",
+    "recognition": "OCR",
+    "expected": "万象虚境",
+    "roi": [140, 160, 440, 70],
     "action": "Click",
-    "target": [425, 520, 10, 10],
-    "post_delay": 1200,
-    "next": ["Lite_Mirage_ZeroTickets", "Lite_Mirage_Check", "Lite_Close_Noop"],
-    "timeout": 3500
+    "target_offset": [0, 300, 0, 0],
+    "post_delay": 1500,
+    "next": ["Lite_Mirage_ZeroTickets", "Lite_Mirage_Check", "Lite_Mirage_AlreadyDone"],
+    "timeout": 4000
+  },
+  "Lite_Mirage_AlreadyDone": {
+    "recognition": "OCR",
+    "expected": "关闭",
+    "roi": [500, 580, 280, 90],
+    "action": "DoNothing"
   },
   "Lite_Mirage_ZeroTickets": {
     "recognition": "OCR",
-    "expected": "0/1",
-    "roi": [250, 430, 320, 100],
+    "expected": "^×?0/",
+    "roi": [250, 440, 320, 90],
     "action": "Click",
-    "target": [995, 130, 10, 10],
+    "target": [997, 90, 10, 10],
     "post_delay": 1000
   },
   "Lite_Mirage_Check": {
     "recognition": "OCR",
-    "expected": ["幽寒之槛", "减负次数", "第6层"],
-    "roi": [230, 140, 450, 420],
+    "expected": ["减负次数", "幽寒之槛", "第6层"],
+    "roi": [230, 140, 450, 430],
     "action": "Click",
-    "target": [990, 540, 10, 10],
-    "post_delay": 300,
+    "target": [985, 527, 10, 10],
+    "post_delay": 250,
     "next": ["Lite_Mirage_Add2"],
     "timeout": 3500
   },
   "Lite_Mirage_Add2": {
     "recognition": "DirectHit",
     "action": "Click",
-    "target": [990, 540, 10, 10],
-    "post_delay": 300,
+    "target": [985, 527, 10, 10],
+    "post_delay": 250,
     "next": ["Lite_Mirage_Add3"]
   },
   "Lite_Mirage_Add3": {
     "recognition": "DirectHit",
     "action": "Click",
-    "target": [990, 540, 10, 10],
-    "post_delay": 300,
+    "target": [985, 527, 10, 10],
+    "post_delay": 250,
     "next": ["Lite_Mirage_Add4"]
   },
   "Lite_Mirage_Add4": {
     "recognition": "DirectHit",
     "action": "Click",
-    "target": [990, 540, 10, 10],
+    "target": [985, 527, 10, 10],
+    "post_delay": 250,
+    "next": ["Lite_Mirage_Add5"]
+  },
+  "Lite_Mirage_Add5": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [985, 527, 10, 10],
+    "post_delay": 250,
+    "next": ["Lite_Mirage_Add6"]
+  },
+  "Lite_Mirage_Add6": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [985, 527, 10, 10],
+    "post_delay": 250,
+    "next": ["Lite_Mirage_Add7"]
+  },
+  "Lite_Mirage_Add7": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [985, 527, 10, 10],
+    "post_delay": 250,
+    "next": ["Lite_Mirage_Add8"]
+  },
+  "Lite_Mirage_Add8": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [985, 527, 10, 10],
+    "post_delay": 250,
+    "next": ["Lite_Mirage_Add9"]
+  },
+  "Lite_Mirage_Add9": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [985, 527, 10, 10],
+    "post_delay": 250,
+    "next": ["Lite_Mirage_Add10"]
+  },
+  "Lite_Mirage_Add10": {
+    "recognition": "DirectHit",
+    "action": "Click",
+    "target": [985, 527, 10, 10],
     "post_delay": 500,
     "next": ["Lite_Mirage_Confirm"]
   },
@@ -135,11 +193,47 @@
     "recognition": "DirectHit",
     "action": "DoNothing"
   },
-  "Lite_Close": {
+  "Lite_Frontier": {
     "recognition": "DirectHit",
+    "action": "DoNothing",
+    "next": ["Lite_Frontier_Click", "Lite_Frontier_Scroll"]
+  },
+  "Lite_Frontier_Scroll": {
+    "recognition": "OCR",
+    "expected": "关闭",
+    "roi": [500, 580, 280, 90],
+    "action": "Swipe",
+    "begin": [950, 350, 10, 10],
+    "end": [350, 350, 10, 10],
+    "duration": 500,
+    "post_delay": 800,
+    "next": ["Lite_Frontier_Click", "Lite_Close_Noop"]
+  },
+  "Lite_Frontier_Click": {
+    "recognition": "OCR",
+    "expected": "拓境战幕",
+    "roi": [150, 160, 1060, 70],
     "action": "Click",
-    "target": [640, 620, 10, 10],
-    "post_delay": 1000,
+    "target_offset": [0, 300, 0, 0],
+    "post_delay": 1500,
+    "next": ["Lite_Frontier_Confirm", "Lite_Dismiss_Reward", "Lite_Mirage_AlreadyDone"],
+    "timeout": 4000
+  },
+  "Lite_Frontier_Confirm": {
+    "recognition": "OCR",
+    "expected": ["确定", "减负"],
+    "roi": [380, 400, 520, 260],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Lite_Dismiss_Reward", "Lite_Close_Noop"],
+    "timeout": 3500
+  },
+  "Lite_Close": {
+    "recognition": "OCR",
+    "expected": "关闭",
+    "roi": [500, 580, 280, 90],
+    "action": "Click",
+    "post_delay": 1200,
     "next": ["Common_Ensure_Bridge"]
   }
 }

@@ -66,7 +66,8 @@ class WeeklyTasksConfig(BaseModel):
     lite_monday_only: bool = True
     weekly_quiz: bool = True
     universal_mirage: bool = True
-    universal_mirage_runs: int = Field(default=5, ge=0, le=10)
+    universal_mirage_runs: int = Field(default=10, ge=0, le=10)
+    frontier_battle: bool = True
 
 
 class TasksConfig(BaseModel):

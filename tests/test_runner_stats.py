@@ -119,6 +119,83 @@ class StatsAndStateTests(unittest.TestCase):
             finally:
                 runner._run_lock.release()
 
+    def _make_runner_for_retry_test(self) -> BH3Runner:
+        runner = BH3Runner()
+        runner.connect = MagicMock()
+        runner._stop_game_app = MagicMock(return_value=True)
+        runner._stop_event.wait = MagicMock(return_value=False)
+        return runner
+
+    def test_retry_bridge_then_restart_skips_completed_modules(self) -> None:
+        cfg = {"device": {"adb_path": "adb", "address": "1.2.3.4:5555", "package_name": "pkg"}}
+        with (
+            patch("src.runner.orchestrator.load_config", return_value=cfg),
+            patch("src.runner.orchestrator.save_json_dict"),
+            patch("src.runner.orchestrator.send_notifications"),
+        ):
+            runner = self._make_runner_for_retry_test()
+            calls: list[str] = []
+            home_outcomes = [False, False, True]
+
+            def fake_run_module(mod: str) -> bool:
+                calls.append(f"mod:{mod}")
+                if mod == "home":
+                    return home_outcomes.pop(0)
+                return True
+
+            def fake_run_entry(entry: str, override=None) -> bool:
+                calls.append(f"entry:{entry}")
+                return True
+
+            runner.run_module = MagicMock(side_effect=fake_run_module)
+            runner.run_entry = MagicMock(side_effect=fake_run_entry)
+
+            res = runner.run_all(["startup", "material", "home", "armada"])
+            self.assertEqual(res, {"startup": "done", "material": "done", "home": "done", "armada": "done"})
+            self.assertEqual(
+                calls,
+                [
+                    "mod:startup",
+                    "mod:material",
+                    "mod:home",
+                    "entry:Common_Ensure_Bridge",
+                    "mod:home",
+                    "entry:Start_BH3",
+                    "mod:home",
+                    "mod:armada",
+                ],
+            )
+            runner._stop_game_app.assert_called_once()
+
+    def test_retry_unknown_screen_restarts_immediately_and_marks_failed_after_two(self) -> None:
+        cfg = {"device": {"adb_path": "adb", "address": "1.2.3.4:5555", "package_name": "pkg"}}
+        with (
+            patch("src.runner.orchestrator.load_config", return_value=cfg),
+            patch("src.runner.orchestrator.save_json_dict"),
+            patch("src.runner.orchestrator.send_notifications"),
+        ):
+            runner = self._make_runner_for_retry_test()
+            calls: list[str] = []
+
+            def fake_run_module(mod: str) -> bool:
+                calls.append(f"mod:{mod}")
+                return mod != "home"
+
+            def fake_run_entry(entry: str, override=None) -> bool:
+                calls.append(f"entry:{entry}")
+                return entry == "Start_BH3"
+
+            runner.run_module = MagicMock(side_effect=fake_run_module)
+            runner.run_entry = MagicMock(side_effect=fake_run_entry)
+
+            res = runner.run_all(["startup", "home", "mail"])
+            self.assertEqual(res, {"startup": "done", "home": "failed", "mail": "done"})
+            # Initial home fails -> Bridge recovery fails -> app restart -> home retry fails -> bridge failed -> restart for mail
+            self.assertEqual(calls.count("mod:startup"), 1)
+            self.assertEqual(calls.count("mod:home"), 2)
+            self.assertEqual(calls.count("mod:mail"), 1)
+            self.assertGreaterEqual(runner._stop_game_app.call_count, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
