@@ -235,5 +235,94 @@
     "action": "Click",
     "post_delay": 1200,
     "next": ["Common_Ensure_Bridge"]
+  },
+  "Lite_Close_Carousel": {
+    "recognition": "OCR",
+    "expected": "关闭",
+    "roi": [500, 580, 280, 90],
+    "action": "Click",
+    "post_delay": 1200
+  },
+  "Lite_BP_Chest": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "next": ["Lite_BP_Chest_OpenTab", "Lite_BP_Chest_FromBridge"]
+  },
+  "Lite_BP_Chest_FromBridge": {
+    "recognition": "OCR",
+    "expected": ["家园", "舰团"],
+    "roi": [740, 630, 440, 90],
+    "action": "Click",
+    "target": [70, 107, 10, 10],
+    "post_delay": 2000,
+    "next": ["Lite_BP_Chest_OpenTab"]
+  },
+  "Lite_BP_Chest_OpenTab": {
+    "recognition": "OCR",
+    "expected": "作战奖励",
+    "roi": [40, 180, 180, 220],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Lite_BP_Chest_Ready", "Lite_BP_Chest_Back_Bridge"]
+  },
+  "Lite_BP_Chest_Ready": {
+    "recognition": "OCR",
+    "expected": "先锋凭证",
+    "roi": [200, 180, 240, 120],
+    "action": "DoNothing",
+    "post_delay": 400,
+    "next": ["Lite_BP_Chest_Click", "Lite_BP_Chest_Back_Bridge"]
+  },
+  "Lite_BP_Chest_Click": {
+    "recognition": "OCR",
+    "expected": "作战历练箱",
+    "roi": [990, 570, 280, 140],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": [
+      "Lite_BP_Chest_Splash",
+      "Lite_BP_Chest_Reward_Confirm",
+      "Lite_BP_Chest_LevelUp_Claim",
+      "Lite_BP_Chest_Back_Bridge"
+    ],
+    "timeout": 4000
+  },
+  "Lite_BP_Chest_Splash": {
+    "recognition": "OCR",
+    "expected": "历练值",
+    "roi": [400, 20, 480, 120],
+    "action": "Click",
+    "target": [640, 500, 10, 10],
+    "post_delay": 1500,
+    "next": [
+      "Lite_BP_Chest_Reward_Confirm",
+      "Lite_BP_Chest_LevelUp_Claim",
+      "Lite_BP_Chest_Back_Bridge"
+    ]
+  },
+  "Lite_BP_Chest_Reward_Confirm": {
+    "recognition": "OCR",
+    "expected": "确定",
+    "roi": [420, 480, 440, 120],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": [
+      "Lite_BP_Chest_LevelUp_Claim",
+      "Lite_BP_Chest_Reward_Confirm",
+      "Lite_BP_Chest_Back_Bridge"
+    ]
+  },
+  "Lite_BP_Chest_LevelUp_Claim": {
+    "recognition": "OCR",
+    "expected": "领取奖励",
+    "roi": [620, 550, 360, 130],
+    "action": "Click",
+    "post_delay": 1500,
+    "next": ["Lite_BP_Chest_Reward_Confirm", "Lite_BP_Chest_Back_Bridge"]
+  },
+  "Lite_BP_Chest_Back_Bridge": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "next": ["Common_Ensure_Bridge"]
   }
 }

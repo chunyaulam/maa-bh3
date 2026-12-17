@@ -168,82 +168,29 @@
     "roi": [50, 95, 360, 70],
     "action": "DoNothing",
     "post_delay": 500,
-    "next": ["Armada_Contrib_Slot_1"]
+    "next": ["Armada_Contrib_Claim", "Armada_Back_Bridge"]
   },
-  "Armada_Contrib_Slot_1": {
-    "recognition": "DirectHit",
+  "Armada_Contrib_Claim": {
+    "recognition": "ColorMatch",
+    "roi": [213, 195, 25, 505],
+    "lower": [190, 190, 190],
+    "upper": [255, 255, 255],
+    "count": 12,
+    "method": 4,
+    "connected": true,
+    "order_by": "Vertical",
     "action": "Click",
-    "target": [60, 190, 10, 10],
-    "post_delay": 900,
-    "next": ["Armada_Contrib_Dismiss_1", "Armada_Contrib_Slot_2"]
+    "target_offset": [-160, 18, 0, 0],
+    "post_delay": 1000,
+    "next": ["Armada_Contrib_Dismiss", "Armada_Back_Bridge"]
   },
-  "Armada_Contrib_Dismiss_1": {
+  "Armada_Contrib_Dismiss": {
     "recognition": "OCR",
     "expected": "确定",
     "roi": [380, 480, 520, 150],
     "action": "Click",
-    "post_delay": 800,
-    "next": ["Armada_Contrib_Slot_2"]
-  },
-  "Armada_Contrib_Slot_2": {
-    "recognition": "DirectHit",
-    "action": "Click",
-    "target": [60, 300, 10, 10],
-    "post_delay": 900,
-    "next": ["Armada_Contrib_Dismiss_2", "Armada_Contrib_Slot_3"]
-  },
-  "Armada_Contrib_Dismiss_2": {
-    "recognition": "OCR",
-    "expected": "确定",
-    "roi": [380, 480, 520, 150],
-    "action": "Click",
-    "post_delay": 800,
-    "next": ["Armada_Contrib_Slot_3"]
-  },
-  "Armada_Contrib_Slot_3": {
-    "recognition": "DirectHit",
-    "action": "Click",
-    "target": [60, 410, 10, 10],
-    "post_delay": 900,
-    "next": ["Armada_Contrib_Dismiss_3", "Armada_Contrib_Slot_4"]
-  },
-  "Armada_Contrib_Dismiss_3": {
-    "recognition": "OCR",
-    "expected": "确定",
-    "roi": [380, 480, 520, 150],
-    "action": "Click",
-    "post_delay": 800,
-    "next": ["Armada_Contrib_Slot_4"]
-  },
-  "Armada_Contrib_Slot_4": {
-    "recognition": "DirectHit",
-    "action": "Click",
-    "target": [60, 520, 10, 10],
-    "post_delay": 900,
-    "next": ["Armada_Contrib_Dismiss_4", "Armada_Contrib_Slot_5"]
-  },
-  "Armada_Contrib_Dismiss_4": {
-    "recognition": "OCR",
-    "expected": "确定",
-    "roi": [380, 480, 520, 150],
-    "action": "Click",
-    "post_delay": 800,
-    "next": ["Armada_Contrib_Slot_5"]
-  },
-  "Armada_Contrib_Slot_5": {
-    "recognition": "DirectHit",
-    "action": "Click",
-    "target": [60, 630, 10, 10],
-    "post_delay": 900,
-    "next": ["Armada_Contrib_Dismiss_5", "Armada_Back_Bridge"]
-  },
-  "Armada_Contrib_Dismiss_5": {
-    "recognition": "OCR",
-    "expected": "确定",
-    "roi": [380, 480, 520, 150],
-    "action": "Click",
-    "post_delay": 800,
-    "next": ["Armada_Back_Bridge"]
+    "post_delay": 1000,
+    "next": ["Armada_Contrib_Claim", "Armada_Back_Bridge"]
   },
   "Armada_Back_Bridge": {
     "recognition": "DirectHit",

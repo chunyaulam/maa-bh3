@@ -5,7 +5,7 @@ if TYPE_CHECKING:
 
 
 def run_lite_module(runner: "BH3Runner") -> bool:
-    """Execute One-Click LITE tasks (Sim Battle, Weekly Quiz, Universal Mirage, Frontier)."""
+    """Execute One-Click LITE tasks (Sim Battle, Weekly Quiz, Mirage, Frontier, BP Chest)."""
     weekly = runner.cfg["tasks"]["weekly"]
     daily = runner.cfg["tasks"]["daily"]
     ok = runner.run_entry("Lite_Open")
@@ -19,7 +19,8 @@ def run_lite_module(runner: "BH3Runner") -> bool:
         ok = runner.run_entry("Lite_Mirage") and ok
     if weekly.get("frontier_battle", True):
         ok = runner.run_entry("Lite_Frontier") and ok
-    runner.run_entry("Lite_Close")
+    runner.run_entry("Lite_Close_Carousel")
+    ok = runner.run_entry("Lite_BP_Chest") and ok
     return ok
 
 
