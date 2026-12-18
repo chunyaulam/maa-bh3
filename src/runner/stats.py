@@ -84,7 +84,7 @@ def _parse_task_stats(
     tasker: Tasker, img_array: Any, stats: dict[str, Any], now: int
 ) -> bool:
     """Extract BP level/XP, weekly BP, and daily activity when the frame shows the Tasks screen."""
-    task_items = ocr_items(tasker, img_array, [140, 85, 740, 620])
+    task_items = ocr_items(tasker, img_array, [140, 85, 920, 620])
     task_texts = " ".join(str(x.get("text", "")) for x in task_items)
     if "历练值" not in task_texts and "本周限制" not in task_texts:
         return False

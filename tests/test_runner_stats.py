@@ -57,13 +57,13 @@ class StatsAndStateTests(unittest.TestCase):
                         {"text": "12345", "box": [1010, 10, 60, 20]},
                     ]
                 )
-            if roi == [140, 85, 740, 620]:
+            if roi == [140, 85, 920, 620]:
                 return FakeJob(
                     [
                         {"text": "历练值", "box": [180, 600, 80, 20]},
                         {"text": "3级", "box": [200, 110, 40, 20]},
                         {"text": "450/1000", "box": [310, 110, 70, 20]},
-                        {"text": "8000/10000", "box": [600, 110, 90, 20]},
+                        {"text": "本周限制8000/10000", "box": [837, 99, 197, 22]},
                         {"text": "650/600", "box": [210, 630, 80, 20]},
                     ]
                 )
@@ -85,7 +85,7 @@ class StatsAndStateTests(unittest.TestCase):
 
         def fake_ocr(_algo, jocr, _img):
             roi = jocr.roi
-            if roi == [140, 85, 740, 620]:
+            if roi == [140, 85, 920, 620]:
                 return FakeJob([{"text": "本周限制", "box": [600, 100, 80, 20]}])
             if roi == [140, 580, 220, 120]:
                 return FakeJob([{"text": "520", "box": [200, 635, 50, 20]}])
