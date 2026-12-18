@@ -30,6 +30,10 @@ class StreamControlRequest(BaseModel):
     paused: bool | None = None
 
 
+class StreamModeRequest(BaseModel):
+    mode: Literal["auto", "on", "off"]
+
+
 class KeyRequest(BaseModel):
     key: int = Field(ge=0)
 
@@ -99,7 +103,7 @@ class WebConfig(BaseModel):
     model_config = ConfigDict(extra="ignore")
     host: str = Field(default="0.0.0.0", min_length=1)
     port: int = Field(default=18333, ge=1, le=65535)
-    stream_enabled_by_default: bool = False
+    stream_mode: Literal["auto", "on", "off"] = "auto"
     language: Literal["zh-TW", "zh-CN", "en"] = "zh-TW"
     auth_token: str = ""
 

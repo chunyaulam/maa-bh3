@@ -25,7 +25,7 @@ SAMPLE_CFG = {
     "tasks": {"daily": {"startup": True, "sync_stats": True}, "weekly": {"weekly_quiz": True}},
     "stamina": {"refill_with_potion": True, "max_potions_per_run": 5},
     "schedule": {"enabled": False, "cron": "0 6 * * *"},
-    "web": {"host": "127.0.0.1", "port": 18333, "stream_enabled_by_default": False, "language": "zh-TW", "auth_token": ""},
+    "web": {"host": "127.0.0.1", "port": 18333, "stream_mode": "auto", "language": "zh-TW", "auth_token": ""},
     "notifications": {
         "telegram": {"enabled": True, "bot_token": "secret-tg-token", "chat_id": "123456"},
         "bark": {"enabled": False, "server_url": "https://api.day.app", "device_key": "secret-bark-key"},
@@ -43,6 +43,7 @@ class WebApiTests(unittest.TestCase):
             patch("src.web.server.load_config", side_effect=lambda: copy.deepcopy(self.cfg_store)),
             patch("src.web.scheduler.load_config", side_effect=lambda: copy.deepcopy(self.cfg_store)),
             patch("src.web.routes_core.save_config", side_effect=self._save_cfg),
+            patch("src.web.runtime.save_config", side_effect=self._save_cfg),
         ]
         for p in self.patchers:
             p.start()
@@ -162,6 +163,51 @@ class WebApiTests(unittest.TestCase):
         rt.runner.state.statuses = {"lite": "failed"}
         rt.emit_status()
         self.assertFalse(rt.stream_paused)
+
+        # Refreshing dashboard re-syncs auto mode back to paused while idle
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/", timeout=3) as resp:
+            self.assertEqual(resp.status, 200)
+        self.assertTrue(rt.stream_paused)
+
+    def test_stream_mode_api_on_off_auto_and_validation(self) -> None:
+        rt = self.app.state.runtime
+
+        code, status = self._req("GET", "/api/status")
+        self.assertEqual(code, 200)
+        self.assertEqual(status["stream_mode"], "auto")
+        self.assertTrue(status["stream_paused"])
+
+        code_on, res_on = self._req("POST", "/api/stream/mode", {"mode": "on"})
+        self.assertEqual(code_on, 200)
+        self.assertEqual(res_on, {"stream_mode": "on", "stream_paused": False})
+        self.assertEqual(self.cfg_store["web"]["stream_mode"], "on")
+        self.assertFalse(rt.stream_paused)
+
+        code_off, res_off = self._req("POST", "/api/stream/mode", {"mode": "off"})
+        self.assertEqual(code_off, 200)
+        self.assertEqual(res_off, {"stream_mode": "off", "stream_paused": True})
+        self.assertEqual(self.cfg_store["web"]["stream_mode"], "off")
+
+        # "off" stays paused even while runner is running
+        rt.runner.state.running = True
+        rt.emit_status()
+        self.assertTrue(rt.stream_paused)
+        rt.runner.state.running = False
+        rt.emit_status()
+
+        code_auto, res_auto = self._req("POST", "/api/stream/mode", {"mode": "auto"})
+        self.assertEqual(code_auto, 200)
+        self.assertEqual(res_auto, {"stream_mode": "auto", "stream_paused": True})
+
+        code_bad, _ = self._req("POST", "/api/stream/mode", {"mode": "invalid"})
+        self.assertEqual(code_bad, 422)
+
+    def test_legacy_stream_enabled_by_default_fallback(self) -> None:
+        from src.web.runtime import _resolve_stream_mode
+
+        self.assertEqual(_resolve_stream_mode({"stream_enabled_by_default": True}), "on")
+        self.assertEqual(_resolve_stream_mode({"stream_enabled_by_default": False}), "auto")
+        self.assertEqual(_resolve_stream_mode({"stream_mode": "off", "stream_enabled_by_default": True}), "off")
 
     def test_enabled_modules_lite_monday_only(self) -> None:
         from src.web.scheduler import enabled_modules_from_config

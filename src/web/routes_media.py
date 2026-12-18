@@ -2,12 +2,18 @@ import asyncio
 import time
 from typing import Callable
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from src.stream import ScrcpyStreamer
 from src.web.runtime import WebRuntime
-from src.web.schemas import KeyRequest, StreamControlRequest, SwipeRequest, TapRequest
+from src.web.schemas import (
+    KeyRequest,
+    StreamControlRequest,
+    StreamModeRequest,
+    SwipeRequest,
+    TapRequest,
+)
 
 
 async def _exec_remote_input(rt: WebRuntime, action: Callable[[], bool]) -> bool:
@@ -26,7 +32,7 @@ def create_media_router(rt: WebRuntime) -> APIRouter:
     router = APIRouter()
 
     @router.get("/api/video")
-    async def mjpeg_video() -> StreamingResponse:
+    async def mjpeg_video(request: Request) -> StreamingResponse:
         async def frame_gen():
             rt.enter_video_client()
             timestamps: list[float] = []
@@ -35,6 +41,8 @@ def create_media_router(rt: WebRuntime) -> APIRouter:
             use_scrcpy = ScrcpyStreamer.is_available()
             try:
                 while True:
+                    if await request.is_disconnected():
+                        break
                     if rt.stream_paused:
                         rt.stream_fps = 0.0
                         rt.streamer.stop()
@@ -55,6 +63,8 @@ def create_media_router(rt: WebRuntime) -> APIRouter:
                                 jpeg = await asyncio.to_thread(rt.runner.grab_jpeg)
                             await asyncio.sleep(0.3 if rt.runner.state.running else 0.05)
 
+                        if await request.is_disconnected():
+                            break
                         if jpeg:
                             now = time.monotonic()
                             timestamps.append(now)
@@ -89,10 +99,15 @@ def create_media_router(rt: WebRuntime) -> APIRouter:
             media_type="multipart/x-mixed-replace; boundary=frame",
         )
 
+    @router.post("/api/stream/mode")
+    def set_stream_mode(req: StreamModeRequest) -> JSONResponse:
+        mode, paused = rt.set_stream_mode(req.mode, persist=True)
+        return JSONResponse({"stream_mode": mode, "stream_paused": paused})
+
     @router.post("/api/stream/toggle")
     def toggle_stream(req: StreamControlRequest | None = None) -> JSONResponse:
         paused = rt.set_stream_paused(req.paused if req is not None else None)
-        return JSONResponse({"stream_paused": paused})
+        return JSONResponse({"stream_mode": rt.stream_mode, "stream_paused": paused})
 
     @router.get("/api/screenshot")
     def get_screenshot() -> Response:

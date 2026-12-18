@@ -1,4 +1,4 @@
-import { cronToTime, timeToCron } from "./api.js";
+import { cronToTime, timeToCron } from "./api.js?v=2";
 
 export function defaultSettingsForm() {
   return {
@@ -40,6 +40,8 @@ export function applyFormToConfig(cfg, form, lang) {
   cfg.tasks.weekly.lite_monday_only = Boolean(form.liteMondayOnly);
   cfg.web = cfg.web || {};
   cfg.web.language = lang;
+  cfg.web.stream_mode = cfg.web.stream_mode || "auto";
+  delete cfg.web.stream_enabled_by_default;
   cfg.notifications = {
     telegram: {
       enabled: form.notifyProvider === "telegram",

@@ -33,7 +33,6 @@ def create_app() -> FastAPI:
         runtime.broker.set_loop(asyncio.get_running_loop())
         cfg = load_config()
         runtime.refresh_web_settings(cfg)
-        runtime.stream_paused = not runtime._default_stream_enabled
         runtime.scheduler.start()
         runtime.scheduler.apply(cfg)
         try:
@@ -52,7 +51,11 @@ def create_app() -> FastAPI:
             supplied = _extract_request_token(request)
             if not supplied or not secrets.compare_digest(supplied, expected):
                 return JSONResponse(status_code=401, content={"detail": "Unauthorized"})
-        return await call_next(request)
+        response = await call_next(request)
+        path = request.url.path
+        if path == "/" or path.startswith(("/static/js/", "/static/css/")):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
     if STATIC_DIR.exists():
         fastapi_app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

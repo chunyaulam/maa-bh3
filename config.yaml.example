@@ -38,7 +38,7 @@ schedule:
 web:
   host: "0.0.0.0"
   port: 18333
-  stream_enabled_by_default: false
+  stream_mode: "auto"
   language: "zh-TW"
   auth_token: ""
 

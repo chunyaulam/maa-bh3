@@ -4,14 +4,16 @@ import {
   fmtNum,
   formatRelTime,
   parseTimestampSec,
-} from "./api.js";
-import { I18N, STAT_BARS } from "./i18n.js";
+} from "./api.js?v=2";
+import { I18N, STAT_BARS } from "./i18n.js?v=2";
 import {
   createSettingsMethods,
   defaultSettingsForm,
   formFromConfig,
-} from "./settings.js";
-import { bindVideoRemoteControl } from "./video.js";
+} from "./settings.js?v=2";
+import { bindVideoRemoteControl } from "./video.js?v=2";
+
+const BLANK_IMG = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 function dashboardApp() {
   return {
@@ -20,9 +22,11 @@ function dashboardApp() {
     running: false,
     currentModule: null,
     syncing: false,
+    streamMode: "auto",
     streamPaused: true,
     streamFps: 0.0,
     videoSrc: "",
+    blankImg: BLANK_IMG,
     resolution: { width: 1280, height: 720 },
     statuses: {},
     lastCompleted: {},
@@ -114,10 +118,15 @@ function dashboardApp() {
       this.statuses = data.statuses || {};
       if (data.last_completed) this.lastCompleted = data.last_completed;
       if (data.stats) this.gameStats = data.stats;
+      if (data.stream_mode) {
+        this.streamMode = data.stream_mode;
+        if (this.appConfig?.web) this.appConfig.web.stream_mode = data.stream_mode;
+      }
       if (typeof data.stream_paused === "boolean") {
         this.streamPaused = data.stream_paused;
         if (this.streamPaused) {
           this.videoSrc = "";
+          this.streamFps = 0.0;
         } else if (!this.videoSrc) {
           this.videoSrc = `/api/video?t=${Date.now()}${authQuery("&")}`;
         }
@@ -139,12 +148,19 @@ function dashboardApp() {
       if (res.ok) this.appendLog(this.tr.langSaved);
     },
 
-    async toggleStream() {
-      const res = await this.postJson("/api/stream/toggle");
+    async setStreamMode(mode) {
+      const res = await this.postJson("/api/stream/mode", { mode });
       if (res.ok) {
         const data = await res.json();
-        this.streamPaused = data.stream_paused;
-        this.videoSrc = this.streamPaused ? "" : `/api/video?t=${Date.now()}${authQuery("&")}`;
+        this.streamMode = data.stream_mode;
+        if (this.appConfig?.web) this.appConfig.web.stream_mode = data.stream_mode;
+        this.streamPaused = Boolean(data.stream_paused);
+        if (this.streamPaused) {
+          this.videoSrc = "";
+          this.streamFps = 0.0;
+        } else if (!this.videoSrc) {
+          this.videoSrc = `/api/video?t=${Date.now()}${authQuery("&")}`;
+        }
       }
     },
 
