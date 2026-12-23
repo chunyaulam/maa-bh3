@@ -45,7 +45,9 @@
     "roi": [830, 600, 250, 95],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Armada_Submit_Confirm", "Armada_Buy_Open_Material"]
+    "timeout": 4000,
+    "next": ["Armada_Submit_Confirm"],
+    "on_error": ["Armada_Buy_Open_Material"]
   },
   "Armada_Submit_Tap_After_Buy": {
     "recognition": "OCR",
@@ -53,7 +55,9 @@
     "roi": [830, 600, 250, 95],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Armada_Submit_Confirm", "Armada_Pool_Tab"]
+    "timeout": 4000,
+    "next": ["Armada_Submit_Confirm"],
+    "on_error": ["Armada_Pool_Tab"]
   },
   "Armada_Buy_Open_Material": {
     "recognition": "OCR",
@@ -61,8 +65,10 @@
     "roi": [50, 110, 200, 70],
     "action": "Click",
     "target": [105, 290, 10, 10],
-    "post_delay": 1200,
-    "next": ["Armada_Buy_Confirm", "Armada_Buy_Close_Fallback", "Armada_Pool_Tab"]
+    "post_delay": 1500,
+    "timeout": 4000,
+    "next": ["Armada_Buy_Confirm", "Armada_Buy_Close_Fallback"],
+    "on_error": ["Armada_Pool_Tab"]
   },
   "Armada_Buy_Confirm": {
     "recognition": "OCR",
@@ -70,7 +76,9 @@
     "roi": [800, 530, 240, 80],
     "action": "Click",
     "post_delay": 1500,
-    "next": ["Armada_Submit_Tap_After_Buy", "Armada_Buy_Close_Fallback"]
+    "timeout": 4000,
+    "next": ["Armada_Submit_Tap_After_Buy"],
+    "on_error": ["Armada_Buy_Close_Fallback"]
   },
   "Armada_Buy_Close_Fallback": {
     "recognition": "OCR",
@@ -120,7 +128,9 @@
     "roi": [50, 560, 260, 90],
     "action": "DoNothing",
     "post_delay": 500,
-    "next": ["Armada_Pool_Claim", "Armada_Return_Main"]
+    "timeout": 3000,
+    "next": ["Armada_Pool_Claim"],
+    "on_error": ["Armada_Return_Main"]
   },
   "Armada_Pool_Claim": {
     "recognition": "OCR",
@@ -168,7 +178,9 @@
     "roi": [50, 95, 360, 70],
     "action": "DoNothing",
     "post_delay": 500,
-    "next": ["Armada_Contrib_Claim", "Armada_Back_Bridge"]
+    "timeout": 3000,
+    "next": ["Armada_Contrib_Claim"],
+    "on_error": ["Armada_Back_Bridge"]
   },
   "Armada_Contrib_Claim": {
     "recognition": "ColorMatch",
