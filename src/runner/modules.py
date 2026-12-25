@@ -61,6 +61,25 @@ def run_mail_module(runner: "BH3Runner") -> bool:
     return runner.run_entry("Claim_Mail_Start")
 
 
+def run_armada_module(runner: "BH3Runner") -> bool:
+    """Execute Armada commissions, pool, and contribution claims.
+
+    When daily.armada_commissions is enabled, require Armada_Check_Zero (0/8)
+    to be hit in the pipeline node trace; otherwise report failure so retries
+    and failure notifications trigger.
+    """
+    ok = runner.run_entry("Armada_Start")
+    if not ok:
+        return False
+    daily = runner.cfg.get("tasks", {}).get("daily", {})
+    if daily.get("armada_commissions", True):
+        nodes = getattr(runner.device, "last_task_nodes", [])
+        if "Armada_Check_Zero" not in nodes:
+            runner.log("Armada commissions incomplete (0/8 not reached); marking armada as failed.")
+            return False
+    return True
+
+
 def run_sync_sequence(runner: "BH3Runner") -> bool:
     """Navigate Bridge -> Tasks -> Bridge to capture and OCR account stats."""
     runner.connect()
@@ -79,7 +98,7 @@ def execute_module(runner: "BH3Runner", module: str) -> bool:
         "stamina": lambda: runner.run_entry("Stamina_Start"),
         "material": lambda: runner.run_entry("Material_Start"),
         "home": lambda: run_home_module(runner),
-        "armada": lambda: runner.run_entry("Armada_Start"),
+        "armada": lambda: run_armada_module(runner),
         "mail": lambda: run_mail_module(runner),
         "claim": lambda: run_claim_module(runner),
         "lite": lambda: run_lite_module(runner),

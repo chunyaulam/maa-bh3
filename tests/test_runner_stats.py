@@ -3,6 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+from src.runner.device import DeviceSession
+from src.runner.modules import run_armada_module
 from src.runner.orchestrator import BH3Runner
 from src.runner.state import load_json_dict, save_json_dict
 from src.runner.stats import extract_stats_from_frame
@@ -195,6 +197,85 @@ class StatsAndStateTests(unittest.TestCase):
             self.assertEqual(calls.count("mod:home"), 2)
             self.assertEqual(calls.count("mod:mail"), 1)
             self.assertGreaterEqual(runner._stop_game_app.call_count, 1)
+
+    def test_device_run_task_records_and_logs_pipeline_trace(self) -> None:
+        logs: list[str] = []
+        session = DeviceSession(log_fn=logs.append)
+
+        class TraceNode:
+            def __init__(self, name: str, completed: bool = True) -> None:
+                self.name = name
+                self.completed = completed
+
+        class TraceDetail:
+            nodes = [
+                TraceNode("Armada_Start", True),
+                TraceNode("", False),
+                TraceNode("Armada_Check_Zero", True),
+            ]
+
+        class TraceJob:
+            succeeded = True
+
+            def wait(self) -> None:
+                return None
+
+            def get(self) -> TraceDetail:
+                return TraceDetail()
+
+        session._tasker = MagicMock()
+        session._tasker.post_task.return_value = TraceJob()
+
+        ok = session.run_task("Armada_Start")
+        self.assertTrue(ok)
+        self.assertEqual(
+            session.last_task_nodes,
+            ["Armada_Start", "<timeout/on_error>", "Armada_Check_Zero"],
+        )
+        self.assertEqual(
+            logs,
+            ["Pipeline trace (Armada_Start): Armada_Start -> <timeout/on_error> -> Armada_Check_Zero"],
+        )
+
+    def test_run_armada_module_succeeds_when_check_zero_hit(self) -> None:
+        cfg = {
+            "device": {"adb_path": "adb", "address": "1.2.3.4:5555", "package_name": "pkg"},
+            "tasks": {"daily": {"armada_commissions": True}},
+        }
+        with patch("src.runner.orchestrator.load_config", return_value=cfg):
+            runner = BH3Runner()
+            runner.run_entry = MagicMock(return_value=True)
+            runner.device.last_task_nodes = ["Armada_Start", "Armada_Open_Recycle", "Armada_Check_Zero"]
+            self.assertTrue(run_armada_module(runner))
+
+    def test_run_armada_module_fails_and_retries_when_check_zero_missing(self) -> None:
+        cfg = {
+            "device": {"adb_path": "adb", "address": "1.2.3.4:5555", "package_name": "pkg"},
+            "tasks": {"daily": {"armada_commissions": True}},
+        }
+        with (
+            patch("src.runner.orchestrator.load_config", return_value=cfg),
+            patch("src.runner.orchestrator.save_json_dict"),
+            patch("src.runner.orchestrator.send_notifications") as mock_notify,
+        ):
+            runner = self._make_runner_for_retry_test()
+            calls: list[str] = []
+
+            def fake_run_entry(entry: str, override=None) -> bool:
+                calls.append(entry)
+                if entry == "Armada_Start":
+                    runner.device.last_task_nodes = ["Armada_Start", "Armada_Open_Recycle", "Armada_Pool_Tab"]
+                return True
+
+            runner.run_entry = MagicMock(side_effect=fake_run_entry)
+            self.assertFalse(run_armada_module(runner))
+            calls.clear()
+
+            res = runner.run_all(["armada"])
+            self.assertEqual(res, {"armada": "failed"})
+            # Initial attempt + retry after bridge recovery + retry after app restart
+            self.assertEqual(calls.count("Armada_Start"), 3)
+            mock_notify.assert_called_once()
 
 
 if __name__ == "__main__":

@@ -24,6 +24,7 @@ class DeviceSession:
         self._controller: AdbController | None = None
         self._resource: Resource | None = None
         self._tasker: Tasker | None = None
+        self.last_task_nodes: list[str] = []
 
     @property
     def tasker(self) -> Tasker | None:
@@ -35,6 +36,7 @@ class DeviceSession:
             self._controller = None
             self._resource = None
             self._tasker = None
+            self.last_task_nodes = []
 
     def connect(self, cfg: dict[str, Any]) -> None:
         """Initialize ADB controller, resource bundle, and Tasker if not already connected."""
@@ -145,8 +147,21 @@ class DeviceSession:
     def run_task(self, entry: str, override: dict[str, Any] | None = None) -> bool:
         """Execute a MaaFramework pipeline entry and wait for completion."""
         assert self._tasker is not None
+        self.last_task_nodes = []
         job = self._tasker.post_task(entry, override or {})
         job.wait()
+        detail = job.get()
+        if detail and getattr(detail, "nodes", None):
+            nodes: list[str] = []
+            for n in detail.nodes:
+                name = getattr(n, "name", "")
+                if name:
+                    nodes.append(name)
+                elif not getattr(n, "completed", True):
+                    nodes.append("<timeout/on_error>")
+            self.last_task_nodes = nodes
+            if nodes:
+                self._log(f"Pipeline trace ({entry}): {' -> '.join(nodes)}")
         return job.succeeded
 
     def stop_app(self, package_name: str) -> bool:
