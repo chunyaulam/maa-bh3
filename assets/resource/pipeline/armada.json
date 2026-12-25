@@ -57,6 +57,16 @@
     "post_delay": 1500,
     "timeout": 4000,
     "next": ["Armada_Submit_Confirm"],
+    "on_error": ["Armada_Submit_Tap_After_Buy_Retry"]
+  },
+  "Armada_Submit_Tap_After_Buy_Retry": {
+    "recognition": "OCR",
+    "expected": "提交",
+    "roi": [830, 600, 250, 95],
+    "action": "Click",
+    "post_delay": 1500,
+    "timeout": 4000,
+    "next": ["Armada_Submit_Confirm"],
     "on_error": ["Armada_Pool_Tab"]
   },
   "Armada_Buy_Open_Material": {
@@ -77,8 +87,29 @@
     "action": "Click",
     "post_delay": 1500,
     "timeout": 4000,
-    "next": ["Armada_Submit_Tap_After_Buy"],
+    "next": ["Armada_Buy_Toast_Visible", "Armada_Buy_Close_Fallback", "Armada_Submit_Tap_After_Buy"],
     "on_error": ["Armada_Buy_Close_Fallback"]
+  },
+  "Armada_Buy_Toast_Visible": {
+    "recognition": "OCR",
+    "expected": "购买成功",
+    "roi": [350, 300, 580, 120],
+    "action": "DoNothing",
+    "post_delay": 1000,
+    "timeout": 5000,
+    "next": ["Armada_Buy_Wait_Toast_Gone"],
+    "on_error": ["Armada_Submit_Tap_After_Buy"]
+  },
+  "Armada_Buy_Wait_Toast_Gone": {
+    "recognition": "OCR",
+    "expected": "购买成功",
+    "roi": [350, 300, 580, 120],
+    "inverse": true,
+    "action": "DoNothing",
+    "post_delay": 500,
+    "timeout": 5000,
+    "next": ["Armada_Submit_Tap_After_Buy"],
+    "on_error": ["Armada_Submit_Tap_After_Buy"]
   },
   "Armada_Buy_Close_Fallback": {
     "recognition": "OCR",
